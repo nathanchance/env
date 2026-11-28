@@ -120,11 +120,9 @@ def prepare_source(base_name: str, base_ref: str = 'origin/master') -> None:
         ]
 
     if base_name in NEXT_TREES:
-        commits += [
-            # https://github.com/llvm/llvm-project/pull/217816#issuecomment-7145098249
-            'f497aad60d0ab2b6b2378c5aec2e0f86d840cfad',  # mm/hugetlb: Silence -Wconstant-conversion in hugetlb_init()
-            # https://lore.kernel.org/20261124224202.GA3166904@ax162/
-            '9ae2a43287f14c11748826a21364584893496ee8',  # Bluetooth: btintel_pcie: Mark btintel_pcie_apply_yoyo_config_sets() with __context_unsafe()
+        patches += [
+            'https://lore.kernel.org/all/20261128-amdgpu-uninitialized-data-imu_v13_0-v1-1-e2c0ddb75ee7@kernel.org/',  # drm/amdgpu: Initialize data to NULL in imu_v13_0_program_rlc_ram()
+            'https://lore.kernel.org/all/20261126000439.318058-1-rosenp@gmail.com/',  # Bluetooth: btintel_pcie: fix context analysis error in YoYo config sets
         ]
 
     if base_name in PACMAN_TREES:
