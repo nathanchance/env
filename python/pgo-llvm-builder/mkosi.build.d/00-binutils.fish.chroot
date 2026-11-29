@@ -11,4 +11,3 @@ set targets \
 PATH=$DESTDIR/usr/local/bin:$PATH $SRCDIR/tc-build/build-binutils.py \
     --install-folder /usr/local \
     --targets $targets
-or return

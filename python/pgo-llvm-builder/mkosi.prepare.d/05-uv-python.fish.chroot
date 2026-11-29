@@ -59,4 +59,3 @@ if test (count $python_install_dir) -ne 1
 end
 echo $python_install_dir/lib >/etc/ld.so.conf.d/uv-libpython.conf
 ldconfig
-or return
