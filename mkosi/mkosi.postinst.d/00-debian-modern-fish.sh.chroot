@@ -1,1 +1,24 @@
-../../python/pgo-llvm-builder/mkosi.postinst.d/00-modern-fish.sh.chroot
+#!/usr/bin/env -S HOME=/root sh
+# Description: Install a more modern version of fish for consistent access to newer pieces of the fish language
+
+set -eux
+
+if [ "$DISTRIBUTION" != debian ]; then
+    echo Only relevant for Debian, skipping...
+    exit 0
+fi
+
+case "$RELEASE" in
+    "unstable") ver=13 ;;
+    *) echo "$RELEASE" is not supported 2>&1; false ;;
+esac
+fish_gpg_key=/etc/apt/keyrings/shells_fish.gpg
+echo "Types: deb
+URIs: http://download.opensuse.org/repositories/shells:/fish/Debian_$ver/
+Suites: /
+Components:
+Signed-By: $fish_gpg_key" >/etc/apt/sources.list.d/shells:fish.sources
+wget -O - -q https://download.opensuse.org/repositories/shells:fish/Debian_"$ver"/Release.key | gpg --dearmor -o "$fish_gpg_key"
+
+apt update -y
+apt install -y fish

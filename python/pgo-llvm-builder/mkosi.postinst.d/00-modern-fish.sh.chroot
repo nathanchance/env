@@ -1,66 +1,40 @@
 #!/usr/bin/env -S HOME=/root sh
-# Description: Build/install a more modern version of fish for consistent access to newer pieces of the fish language
+# Description: Build a more modern version of fish for consistent access to newer pieces of the fish language
 
 set -eux
 
-if [ "$DISTRIBUTION" != debian ]; then
-    echo Only relevant for Debian, skipping...
-    exit 0
-fi
+# rustup.rs may not be resolvable with the nameservers of the host
+# Use Google's DNS for this step.
+cp /etc/resolv.conf /etc/resolv.conf.new
+umount /etc/resolv.conf
+printf '8.8.%s\n' 8.8 4.4 >>/etc/resolv.conf.new
+mv /etc/resolv.conf.new /etc/resolv.conf
 
-# Binary packages of fish are no longer available for Debian 10 so we have to
-# build it from source
-if [ "$RELEASE" = "buster" ]; then
-    # rustup.rs may not be resolvable with the nameservers of the host
-    # Use Google's DNS for this step.
-    cp /etc/resolv.conf /etc/resolv.conf.new
-    umount /etc/resolv.conf
-    printf '8.8.%s\n' 8.8 4.4 >>/etc/resolv.conf.new
-    mv /etc/resolv.conf.new /etc/resolv.conf
+# Install Rust into the root user's HOME directory
+export HOME=/root
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+# shellcheck disable=SC1091
+. /root/.cargo/env
+# We also need the newer cmake that this image has installed for LLVM
+export PATH="/usr/local/bin:$PATH"
 
-    # Install Rust into the root user's HOME directory
-    export HOME=/root
-    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
-    # shellcheck disable=SC1091
-    . /root/.cargo/env
-    # We also need the newer cmake that this image has installed for LLVM
-    export PATH="/usr/local/bin:$PATH"
+cd "$(mktemp -d)"
 
-    cd "$(mktemp -d)"
+# Download and extract source code
+fish_version=4.9.3
+curl -LSs https://github.com/fish-shell/fish-shell/archive/refs/tags/"$fish_version".tar.gz | tar --strip-components=1 -xzf-
 
-    # Download and extract source code
-    fish_version=4.9.3
-    curl -LSs https://github.com/fish-shell/fish-shell/archive/refs/tags/"$fish_version".tar.gz | tar --strip-components=1 -xzf-
-
-    mkdir build
-    cd build
-    # We install to /usr because getting /usr/local/bin into PATH for the rest
-    # of the build is not super easy because PATH comes from mkosi.
-    cmake_args="-DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DWITH_DOCS=OFF"
-    # For some inexplicable reason, the first cmake invocation fails to find
-    # the version of rust that we just installed but it does the second time?
+mkdir build
+cd build
+# We install to /usr because getting /usr/local/bin into PATH for the rest
+# of the build is not super easy because PATH comes from mkosi.
+cmake_args="-DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DWITH_DOCS=OFF"
+# For some inexplicable reason, the first cmake invocation fails to find
+# the version of rust that we just installed but it does the second time?
+# shellcheck disable=SC2086
+if ! cmake $cmake_args ..; then
     # shellcheck disable=SC2086
-    if ! cmake $cmake_args ..; then
-        # shellcheck disable=SC2086
-        cmake $cmake_args ..
-    fi
-    cmake --build .
-    cmake --install .
-
-    exit 0
+    cmake $cmake_args ..
 fi
-
-case "$RELEASE" in
-    "unstable") ver=13 ;;
-    *) echo "$RELEASE" is not supported 2>&1; false ;;
-esac
-fish_gpg_key=/etc/apt/keyrings/shells_fish.gpg
-echo "Types: deb
-URIs: http://download.opensuse.org/repositories/shells:/fish/Debian_$ver/
-Suites: /
-Components:
-Signed-By: $fish_gpg_key" >/etc/apt/sources.list.d/shells:fish.sources
-wget -O - -q https://download.opensuse.org/repositories/shells:fish/Debian_"$ver"/Release.key | gpg --dearmor -o "$fish_gpg_key"
-
-apt update -y
-apt install -y fish
+cmake --build .
+cmake --install .
