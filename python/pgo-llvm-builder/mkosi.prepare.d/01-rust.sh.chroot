@@ -8,6 +8,10 @@ if [ "$1" != "final" ]; then
 fi
 
 rust_folder=$SRCDIR/pgo-llvm-builder/src/rust
+export CARGO_HOME="$rust_folder"/cargo
+export HOME=/root
+export RUSTUP_HOME="$rust_folder"/rustup
+
 mkdir -p "$rust_folder"
 
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | env CARGO_HOME="$rust_folder"/cargo HOME=/root RUSTUP_HOME="$rust_folder"/rustup sh -s -- -y --no-modify-path
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path
