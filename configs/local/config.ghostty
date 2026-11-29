@@ -16,6 +16,7 @@ keybind = cmd+left=text:\x1bOH
 keybind = cmd+right=text:\x1bOF
 keybind = cmd+shift+r=prompt_tab_title
 keybind = cmd+up=text:\x1b[5~
+keybind = cmd+enter=unbind
 macos-option-as-alt = left
 maximize = true
 shell-integration-features = ssh-env
