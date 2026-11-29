@@ -4,9 +4,7 @@
 set -ex
 
 if [ "$1" != "final" ]; then
-    return 0
+    exit 0
 fi
-
-apt update
 
 apt install -t buster-backports -y git
