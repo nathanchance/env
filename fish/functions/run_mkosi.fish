@@ -102,7 +102,13 @@ function run_mkosi -d "Run mkosi with various arguments"
         set uv_default_root_dst $xdg_uv_run_mkosi/host
     end
     set uv_default_root_env_cmd \
-        env \
+        env
+    if test (path basename $directory) = local-mirror
+        set -a uv_default_root_env_cmd \
+            -u UV_ASTRAL_MIRROR_URL
+        set uv_user_env_cmd $uv_default_root_env_cmd
+    end
+    set -a uv_default_root_env_cmd \
         UV_CACHE_DIR=$uv_default_root_dst/cache \
         UV_PYTHON_BIN_DIR=$uv_default_root_dst/bin \
         UV_PYTHON_CACHE_DIR=$uv_default_root_dst/cache \
@@ -171,7 +177,7 @@ function run_mkosi -d "Run mkosi with various arguments"
         # ensure mkosi does not create root folders initially when running on
         # the host, as it may cause $XDG_FOLDER/uv to have root ownership,
         # messing with regular user operation
-        mkdir -p (string match -er = $uv_root_env_cmd | string split -f 2 =)
+        mkdir -p (string match -er = -- $uv_root_env_cmd | string split -f 2 =)
     end
 
     # Sources to mount for the build process
@@ -290,7 +296,7 @@ function run_mkosi -d "Run mkosi with various arguments"
                 --sandbox-tree $OPT_ORB_GUEST/etc:$OPT_ORB_GUEST/etc \
                 --tools-tree-sandbox-tree $OPT_ORB_GUEST/etc:$OPT_ORB_GUEST/etc
         end
-        if set -q UV_ASTRAL_MIRROR_URL
+        if test "$base_directory" != local-mirror; and set -q UV_ASTRAL_MIRROR_URL
             set -a mkosi_args --environment UV_ASTRAL_MIRROR_URL=$UV_ASTRAL_MIRROR_URL
         end
     end
