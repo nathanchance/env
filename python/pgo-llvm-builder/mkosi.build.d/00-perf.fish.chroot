@@ -71,6 +71,23 @@ index b34f74d210e9..9be9f1190d15 100644
     or return
 end
 
+if string match -qr ARM64_GRP_CALL <$lnx_src/tools/perf/util/capstone.c
+    echo 'diff --git a/tools/perf/util/capstone.c b/tools/perf/util/capstone.c
+index 95881f15324a..384eb5a20edb 100644
+--- a/tools/perf/util/capstone.c
++++ b/tools/perf/util/capstone.c
+@@ -33,6 +33,7 @@
+ #endif
+ 
+ #if CS_VERSION_MAJOR < 4
++#define ARM64_GRP_CALL 2
+ #define ARM64_GRP_BRANCH_RELATIVE  7  /* = CS_GRP_BRANCH_RELATIVE */
+ #endif
+ 
+' | git -C $lnx_src apply -v
+    or return
+end
+
 pushd $lnx_src/tools/perf
 or return
 
