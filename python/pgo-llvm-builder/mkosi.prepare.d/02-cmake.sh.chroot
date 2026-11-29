@@ -1,0 +1,10 @@
+#!/bin/sh
+# Description: Install cmake to build fish and LLVM
+
+set -eux
+
+if [ "$1" != "final" ]; then
+    return 0
+fi
+
+tar -C /usr/local --strip-components=1 -xf "$SRCDIR"/pgo-llvm-builder/src/cmake-*.tar.gz

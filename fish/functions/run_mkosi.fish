@@ -145,10 +145,10 @@ function run_mkosi -d "Run mkosi with various arguments"
             or return
         end
 
-        # Mount previously downloaded Linux tarballs into the container to help
-        # speed up builds
+        # Mount tc-build to avoid having to clone from GitHub each run and allow re-using binutils and linux tarballs
         set -a build_sources \
-            $CBL_TC_BLD/src:/tc-build-src
+            $CBL_TC_BLD:/tc-build \
+            $directory:/(path basename $directory)
     else
         # user uses default environment values
         set uv_root_env_cmd $uv_default_root_env_cmd

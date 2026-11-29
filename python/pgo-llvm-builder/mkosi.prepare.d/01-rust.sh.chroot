@@ -1,0 +1,13 @@
+#!/bin/sh
+# Description: Install rust to build fish
+
+set -eux
+
+if [ "$1" != "final" ]; then
+    return 0
+fi
+
+rust_folder=$SRCDIR/pgo-llvm-builder/src/rust
+mkdir -p "$rust_folder"
+
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | env CARGO_HOME="$rust_folder"/cargo HOME=/root RUSTUP_HOME="$rust_folder"/rustup sh -s -- -y --no-modify-path

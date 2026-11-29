@@ -1,0 +1,5 @@
+Types: deb
+URIs: https://apt.llvm.org/buster/
+Suites: llvm-toolchain-buster-20
+Components: main
+Signed-By: /etc/apt/trusted.gpg.d/apt.llvm.org.asc

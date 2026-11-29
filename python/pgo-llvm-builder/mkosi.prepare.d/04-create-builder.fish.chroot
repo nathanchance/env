@@ -1,6 +1,10 @@
 #!/usr/bin/env -S HOME=/root fish
 # Description: Create a builder account with the same UID as the user on the host for idmapping
 
+if test $argv[1] != final
+    return 0
+end
+
 useradd -m -u $PYTHON_PGO_BUILDER_UID -U builder
 # ensure that git works in container at /llvm for git information in LLVM version string
 su builder -c 'git config --global --add safe.directory /llvm'

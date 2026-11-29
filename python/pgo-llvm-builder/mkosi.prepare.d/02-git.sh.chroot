@@ -1,0 +1,12 @@
+#!/bin/sh
+# Description: Install git from backports to support negative refspecs
+
+set -ex
+
+if [ "$1" != "final" ]; then
+    return 0
+fi
+
+apt update
+
+apt install -t buster-backports -y git

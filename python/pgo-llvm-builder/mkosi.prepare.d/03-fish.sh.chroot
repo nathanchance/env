@@ -3,26 +3,20 @@
 
 set -eux
 
-# rustup.rs may not be resolvable with the nameservers of the host
-# Use Google's DNS for this step.
-cp /etc/resolv.conf /etc/resolv.conf.new
-umount /etc/resolv.conf
-printf '8.8.%s\n' 8.8 4.4 >>/etc/resolv.conf.new
-mv /etc/resolv.conf.new /etc/resolv.conf
+if [ "$1" != "final" ]; then
+    return 0
+fi
 
-# Install Rust into the root user's HOME directory
-export HOME=/root
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+src="$SRCDIR"/pgo-llvm-builder/src
+export CARGO_HOME="$src"/rust/cargo
+export RUSTUP_HOME="$src"/rust/rustup
+
 # shellcheck disable=SC1091
-. /root/.cargo/env
+. "$src"/rust/cargo/env
 # We also need the newer cmake that this image has installed for LLVM
 export PATH="/usr/local/bin:$PATH"
 
-cd "$(mktemp -d)"
-
-# Download and extract source code
-fish_version=4.9.3
-curl -LSs https://github.com/fish-shell/fish-shell/archive/refs/tags/"$fish_version".tar.gz | tar --strip-components=1 -xzf-
+rustup default stable
 
 mkdir build
 cd build
@@ -32,9 +26,9 @@ cmake_args="-DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DWITH_DOCS=O
 # For some inexplicable reason, the first cmake invocation fails to find
 # the version of rust that we just installed but it does the second time?
 # shellcheck disable=SC2086
-if ! cmake $cmake_args ..; then
+if ! cmake $cmake_args "$src"/fish-shell; then
     # shellcheck disable=SC2086
-    cmake $cmake_args ..
+    cmake $cmake_args "$src"/fish-shell
 fi
 cmake --build .
 cmake --install .

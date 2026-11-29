@@ -1,6 +1,10 @@
 #!/usr/bin/env -S HOME=/root fish
 # Description: Download and install Python using uv
 
+if test $argv[1] != final
+    return 0
+end
+
 set python_version 3.15
 
 # Download and install uv
@@ -17,6 +21,16 @@ or return
 
 # Install python and python3 symlinks
 uv python install --default
+or return
+
+# Fix for build error with 3.15
+set py_stdc_patch_url https://github.com/python/cpython/commit/97b5aea2fb6a2c51e0b0b519b8cb626d1516224d.patch
+set py_stdc_patch $SRCDIR/pgo-llvm-builder/src/(path basename $py_stdc_patch_url)
+if not test -f $py_stdc_patch
+    curl -LSso $py_stdc_patch $py_stdc_patch_url
+    or return
+end
+git -C (uv python dir)/cpython-$python_version-*/include/python$python_version apply -p2 -v $py_stdc_patch
 or return
 
 # Perform same exact steps in the builder user

@@ -18,7 +18,7 @@ sys.path.append(str(Path(__file__).resolve().parents[1]))
 import lib.utils
 
 ROOT = Path(__file__).resolve().parent
-RUST = Path(ROOT, 'rust')
+RUST = Path(ROOT, 'src/rust-releases')
 
 FAILED = '\033[01;31mFAILED\033[0m'
 SUCCESS = '\033[01;32mSUCCESS\033[0m'

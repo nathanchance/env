@@ -1,8 +1,5 @@
 #!/usr/bin/env -S HOME=/root fish
 
-git clone https://github.com/ClangBuiltLinux/tc-build /tc-build
-or return
-
 set targets \
     arm \
     powerpc \
@@ -11,9 +8,7 @@ set targets \
     riscv64 \
     s390x
 
-PATH=/usr/local/bin:$PATH /tc-build/build-binutils.py \
+PATH=$DESTDIR/usr/local/bin:$PATH $SRCDIR/tc-build/build-binutils.py \
     --install-folder /usr/local \
     --targets $targets
 or return
-
-rm -fr /tc-build

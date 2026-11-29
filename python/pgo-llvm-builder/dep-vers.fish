@@ -2,13 +2,14 @@
 
 function get_current_release
     set -l binary $argv[1]
-    set -l file $PYTHON_FOLDER/pgo-llvm-builder/mkosi.postinst.d/*-modern-$binary.*.chroot
-    if test -z "$file"
-        __print_error "Could not find $binary file in $PYTHON_FOLDER/pgo-llvm-builder"
-        exit 128
+    set -l file
+    switch $binary
+        case python
+            set file $PYTHON_FOLDER/pgo-llvm-builder/mkosi.prepare.d/05-uv-python.fish.chroot
+        case '*'
+            set file $PYTHON_FOLDER/pgo-llvm-builder/mkosi.sync.d/00-prepare-tarballs.sh
     end
-
-    if not set -l current_ver (string match -gr 'version(?: |=)([0-9|.]+)$' <$file)
+    if not set -l current_ver (string match -gr $binary'_version(?: |=)([0-9|.]+)$' <$file)
         __print_error "Could not find version in $file"
         exit 128
     end

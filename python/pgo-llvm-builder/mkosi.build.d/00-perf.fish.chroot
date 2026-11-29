@@ -1,7 +1,7 @@
 #!/usr/bin/env -S HOME=/root fish
 # Description: Build and install a version of perf that matches the host machine's kernel version
 
-set workdir (mktemp -d)
+set src $SRCDIR/pgo-llvm-builder/src
 
 # Get host's kernel version
 if not set kernel_version (uname -r)
@@ -23,26 +23,30 @@ else
     end
     set url https://cdn.kernel.org/pub/linux/kernel/v$maj.x/linux-$ver.tar.xz
 end
-switch (string match -gr '\.(\w+)$' $url)
-    case gz
-        set tar_comp_arg -z
-    case xz
-        set tar_comp_arg -J
-    case '*'
-        echo "Unhandled compression algorithm: $comp"
-        return 1
+
+set src_tar $src/(path basename $url)
+set tc_bld_tar $SRCDIR/tc-build/src/(path basename $src_tar)
+if test -f $src_tar
+    set local_tar $src_tar
+else if test -f $tc_bld_tar
+    set local_tar $tc_bld_tar
+else
+    echo "[+] Downloading "(path basename $src_tar)
+    path filter -f $src/linux-*.tar.* | while read -l file
+        rm -fv $file
+    end
+    curl -LSso $src_tar $url
+    set local_tar $src_tar
 end
 
-set local_tar $SRCDIR/tc-build-src/(path basename $url)
-if test -e $local_tar
-    set get_tar_cmd cat $local_tar
-else
-    set get_tar_cmd curl -LSs $url
-end
-$get_tar_cmd | tar -C $workdir --strip-components=1 -xf - $tar_comp_arg
+set lnx_src $src/linux
+rm -fr $lnx_src
+mkdir -p $lnx_src
+echo "[+] Extracting "(path basename $local_tar)" to $lnx_src"
+tar -C $lnx_src --strip-components=1 -xf $local_tar
 or return
 
-if test -e $workdir/tools/bpf/bpftool/sign.c
+if test -e $lnx_src/tools/bpf/bpftool/sign.c
     echo 'diff --git a/tools/bpf/bpftool/sign.c b/tools/bpf/bpftool/sign.c
 index b34f74d210e9..9be9f1190d15 100644
 --- a/tools/bpf/bpftool/sign.c
@@ -63,17 +67,18 @@ index b34f74d210e9..9be9f1190d15 100644
  }
  
  #define DISPLAY_OSSL_ERR(cond)				 \
-' | patch -d $workdir -p1
+' | git -C $lnx_src apply -v
     or return
 end
 
-pushd $workdir/tools/perf
+pushd $lnx_src/tools/perf
 or return
 
 fish_add_path -P /usr/local/bin
 
 set python (uv python find)
 
+set fish_trace 1
 make \
     -f Makefile.perf \
     -j(nproc) \
@@ -86,7 +91,3 @@ make \
     PYTHON_CONFIG=$python3-config \
     VF=0 \
     install
-or return
-
-popd
-rm -fr $workdir

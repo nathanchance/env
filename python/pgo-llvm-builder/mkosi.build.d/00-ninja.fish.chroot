@@ -1,0 +1,6 @@
+#!/usr/bin/env -S HOME=/root fish
+# Description: Build and install a more modern version of ninja, which is required for newer LLVM and cmake releases
+
+cd $SRCDIR/pgo-llvm-builder/src/ninja
+and ./configure.py --bootstrap
+and install -Dvm755 ninja $DESTDIR/usr/local/bin/ninja
