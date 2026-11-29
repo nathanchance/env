@@ -290,6 +290,9 @@ function run_mkosi -d "Run mkosi with various arguments"
                 --sandbox-tree $OPT_ORB_GUEST/etc:$OPT_ORB_GUEST/etc \
                 --tools-tree-sandbox-tree $OPT_ORB_GUEST/etc:$OPT_ORB_GUEST/etc
         end
+        if set -q UV_ASTRAL_MIRROR_URL
+            set -a mkosi_args --environment UV_ASTRAL_MIRROR_URL=$UV_ASTRAL_MIRROR_URL
+        end
     end
 
     set mkosi_user_cmd \
