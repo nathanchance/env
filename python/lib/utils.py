@@ -107,10 +107,16 @@ def fix_wrktrs_for_nspawn(git_repo: Path) -> None:
     if not git_repo.joinpath('.git').is_dir():
         msg = f"{git_repo} does not appear to be a git repository?"
         raise RuntimeError(msg)
+    rnhst = '/run/host/'
     for gitdir in git_repo.glob('.git/worktrees/*/gitdir'):
-        # Transform '/run/host/home/...' into '/home/...'
-        if (gitdir_txt := gitdir.read_text(encoding='utf-8')).startswith('/run/host/'):
-            gitdir.write_text(gitdir_txt[len('/run/host') :], encoding='utf-8')
+        # Transform '/run/host/home/...' into '/home/...' for
+        # <repo>/.git/worktrees/<worktree>/gitdir
+        if (gitdir_txt := gitdir.read_text(encoding='utf-8')).startswith(rnhst):
+            gitdir.write_text(gitdir_txt.replace(rnhst, '/'), encoding='utf-8')
+        # <worktree>/.git
+        dot_git_file = Path(gitdir.read_text(encoding='utf-8').strip())
+        if rnhst in (dot_git_file_txt := dot_git_file.read_text(encoding='utf-8')):
+            dot_git_file.write_text(dot_git_file_txt.replace(rnhst, '/'), encoding='utf-8')
 
 
 def fzf(header: str, fzf_input: str, fzf_args: ValidCmd | None = None) -> list[str]:
