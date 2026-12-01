@@ -4,7 +4,7 @@
 
 function create_forgejo_runner_vm -d "Easily create and deploy a Forgejo runner virtual machine"
     if not set -q CODEBERG_TOKEN
-        read -p 'Codeberg API token: ' -s CODEBERG_TOKEN
+        read -P 'Codeberg API token: ' -s CODEBERG_TOKEN
     end
     switch $UTS_MACH
         case aarch64
