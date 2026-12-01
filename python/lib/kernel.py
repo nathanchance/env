@@ -121,7 +121,6 @@ def prepare_source(base_name: str, base_ref: str = 'origin/master') -> None:
 
     if base_name in NEXT_TREES:
         patches += [
-            'https://lore.kernel.org/all/20261128-amdgpu-uninitialized-data-imu_v13_0-v1-1-e2c0ddb75ee7@kernel.org/',  # drm/amdgpu: Initialize data to NULL in imu_v13_0_program_rlc_ram()
             'https://lore.kernel.org/all/20261126000439.318058-1-rosenp@gmail.com/',  # Bluetooth: btintel_pcie: fix context analysis error in YoYo config sets
         ]
 
