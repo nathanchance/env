@@ -292,9 +292,8 @@ def setup_modprobe_d() -> None:
 
     # Disable Wi-Fi driver on Mac Studio because it spams dmesg and I only use
     # the ethernet port on it
-    if not (no_wifi_conf := Path('/etc/modprobe.d/nathan-no-wifi.conf')).exists():
-        no_wifi_conf.parent.mkdir(exist_ok=True)
-        no_wifi_conf.write_text('blacklist brcmfmac\n', encoding='utf-8')
+    (no_wifi_conf := Path('/etc/modprobe.d/nathan-no-wifi.conf')).parent.mkdir(exist_ok=True)
+    no_wifi_conf.write_text('blacklist brcmfmac\n', encoding='utf-8')
 
 
 def setup_mosh() -> None:

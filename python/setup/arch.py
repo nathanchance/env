@@ -169,23 +169,23 @@ def configure_systemd_boot(init: bool = True, conf: str = 'linux.conf') -> None:
 
     # Ensure we update systemd-boot with systemd upgrades:
     # https://wiki.archlinux.org/title/Systemd-boot#systemd_service
-    if not (systemd_boot_update_hook := Path('/etc/pacman.d/hooks/95-systemd-boot.hook')).exists():
-        if not (pacman_hooks := systemd_boot_update_hook.parent).exists():
-            pacman_hooks.mkdir()
-            pacman_hooks.chmod(0o755)
-        systemd_boot_update_hook_txt = (
-            '[Trigger]\n'
-            'Type = Package\n'
-            'Operation = Upgrade\n'
-            'Target = systemd\n'
-            '\n'
-            '[Action]\n'
-            'Description = Gracefully upgrading systemd-boot...\n'
-            'When = PostTransaction\n'
-            'Exec = /usr/bin/systemctl restart systemd-boot-update.service\n'
-        )
-        systemd_boot_update_hook.write_text(systemd_boot_update_hook_txt, encoding='utf-8')
-        systemd_boot_update_hook.chmod(0o644)
+    systemd_boot_update_hook = Path('/etc/pacman.d/hooks/95-systemd-boot.hook')
+    if not (pacman_hooks := systemd_boot_update_hook.parent).exists():
+        pacman_hooks.mkdir()
+        pacman_hooks.chmod(0o755)
+    systemd_boot_update_hook_txt = (
+        '[Trigger]\n'
+        'Type = Package\n'
+        'Operation = Upgrade\n'
+        'Target = systemd\n'
+        '\n'
+        '[Action]\n'
+        'Description = Gracefully upgrading systemd-boot...\n'
+        'When = PostTransaction\n'
+        'Exec = /usr/bin/systemctl restart systemd-boot-update.service\n'
+    )
+    systemd_boot_update_hook.write_text(systemd_boot_update_hook_txt, encoding='utf-8')
+    systemd_boot_update_hook.chmod(0o644)
 
     # If we already set up the configuration (either via this function or
     # installimage_adjustments(), depending on what setup was installed prior
@@ -616,18 +616,18 @@ def pacman_settings(dryrun: bool = False) -> None:
         conf_text = conf_text.replace(
             pacman_conf_marker, f"{pacman_conf_marker}{pacman_conf_inclusion}"
         )
-    if not (personal_pacman_conf := Path('/etc/pacman.d/nathan.conf')).exists():
-        personal_pacman_conf_text = (
-            '[options]\n'
-            'VerbosePkgLists\n'
-            'Color\n'
-            'ParallelDownloads = 7\n'
-            '\n'
-            '[nathan]\n'
-            'SigLevel = Optional TrustAll\n'
-            'Server = https://raw.githubusercontent.com/nathanchance/arch-repo/main/$arch\n'
-        )
-        personal_pacman_conf.write_text(personal_pacman_conf_text, encoding='utf-8')
+    personal_pacman_conf = Path('/etc/pacman.d/nathan.conf')
+    personal_pacman_conf_text = (
+        '[options]\n'
+        'VerbosePkgLists\n'
+        'Color\n'
+        'ParallelDownloads = 7\n'
+        '\n'
+        '[nathan]\n'
+        'SigLevel = Optional TrustAll\n'
+        'Server = https://raw.githubusercontent.com/nathanchance/arch-repo/main/$arch\n'
+    )
+    personal_pacman_conf.write_text(personal_pacman_conf_text, encoding='utf-8')
 
     lib.utils.print_or_write_text(PACMAN_CONF, conf_text, dryrun)
 
@@ -709,9 +709,8 @@ def setup_libvirt(username: str, mkinitcpio_conf: MkinitcpioConf) -> None:
 
 
 def setup_modules_load_d() -> None:
-    if not (vsock_conf := Path('/etc/modules-load.d/vsock.conf')).exists():
-        vsock_conf.parent.mkdir(exist_ok=True)
-        vsock_conf.write_text("# Needed for 'mkosi ssh' and 'mkosi vm'\nvsock\n", encoding='utf-8')
+    (vsock_conf := Path('/etc/modules-load.d/vsock.conf')).parent.mkdir(exist_ok=True)
+    vsock_conf.write_text("# Needed for 'mkosi ssh' and 'mkosi vm'\nvsock\n", encoding='utf-8')
 
 
 def setup_sudo(username: str) -> None:

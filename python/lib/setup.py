@@ -226,17 +226,18 @@ def disable_suspend() -> None:
         return
 
     # https://wiki.archlinux.org/title/Power_management/Suspend_and_hibernate#Disable_sleep_completely
-    if not (sleep_drop_in := Path('/etc/systemd/sleep.conf.d/disable-sleep.conf')).exists():
-        file_text = (
-            '[Sleep]\n'
-            'AllowSuspend=no\n'
-            'AllowHibernation=no\n'
-            'AllowHybridSleep=no\n'
-            'AllowSuspendThenHibernate=no\n'
-        )
-        sleep_drop_in.parent.mkdir(exist_ok=True)
-        sleep_drop_in.write_text(file_text, encoding='utf-8')
-        sleep_drop_in.chmod(0o644)
+    (sleep_drop_in := Path('/etc/systemd/sleep.conf.d/disable-sleep.conf')).parent.mkdir(
+        exist_ok=True
+    )
+    file_text = (
+        '[Sleep]\n'
+        'AllowSuspend=no\n'
+        'AllowHibernation=no\n'
+        'AllowHybridSleep=no\n'
+        'AllowSuspendThenHibernate=no\n'
+    )
+    sleep_drop_in.write_text(file_text, encoding='utf-8')
+    sleep_drop_in.chmod(0o644)
 
 
 def dnf(dnf_arguments: lib.utils.PackageSequence) -> None:
@@ -731,18 +732,17 @@ def setup_x550_link_speeds(intf: str) -> None:
     )
 
     rates_conf = Path('/etc/systemd/network/99-default.link.d/x550-t2-rates.conf')
-    if not rates_conf.exists():
-        if not rates_conf.parent.exists():
-            rates_conf.parent.mkdir(mode=0o755)
-        rates_conf_txt = (
-            '[Match]\n'
-            f"PermanentMACAddress={' '.join(valid_macs)}\n"
-            '\n'
-            '[Link]\n'
-            f"Advertise={' '.join(valid_speeds)}\n"
-        )
-        rates_conf.write_text(rates_conf_txt, encoding='utf-8')
-        rates_conf.chmod(0o644)
+    if not rates_conf.parent.exists():
+        rates_conf.parent.mkdir(mode=0o755)
+    rates_conf_txt = (
+        '[Match]\n'
+        f"PermanentMACAddress={' '.join(valid_macs)}\n"
+        '\n'
+        '[Link]\n'
+        f"Advertise={' '.join(valid_speeds)}\n"
+    )
+    rates_conf.write_text(rates_conf_txt, encoding='utf-8')
+    rates_conf.chmod(0o644)
 
 
 def systemctl_enable(items_to_enable: str | list[str], now: bool = True) -> None:
