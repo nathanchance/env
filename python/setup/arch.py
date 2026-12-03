@@ -90,6 +90,7 @@ class MkinitcpioConf(UserDict):
 
     def update_if_necessary(self) -> None:
         if (new_text := self._generate_new_text()) != self.text:
+            lib.utils.print_green('[+] Updating mkinitcpio.conf and regenerating files')
             self.path.write_text(new_text, encoding='utf-8')
             self._reload_data_from_file()
 
@@ -122,6 +123,8 @@ def setup_mirrorlist() -> None:
 def adjust_esp_mountpoint(fstab: lib.setup.Fstab, dryrun: bool = False) -> None:
     if (boot_esp := '/boot/efi') not in fstab:
         return
+
+    lib.utils.print_green('[+] Adjusting EFI system partition mount location')
 
     root_esp = '/efi'
 
@@ -165,10 +168,12 @@ def configure_amd_pstate() -> None:
 def configure_systemd_boot(init: bool = True, conf: str = 'linux.conf') -> None:
     # Not using systemd-boot, nothing to configure
     if not lib.setup.using_systemd_boot():
+        lib.utils.print_yellow('[-] Not using systemd-boot, skipping...')
         return
 
     # Ensure we update systemd-boot with systemd upgrades:
     # https://wiki.archlinux.org/title/Systemd-boot#systemd_service
+    lib.utils.print_green('[+] Configuring systemd-boot for automatic upgrades')
     systemd_boot_update_hook = Path('/etc/pacman.d/hooks/95-systemd-boot.hook')
     if not (pacman_hooks := systemd_boot_update_hook.parent).exists():
         pacman_hooks.mkdir()
@@ -193,6 +198,8 @@ def configure_systemd_boot(init: bool = True, conf: str = 'linux.conf') -> None:
     # are not doing the initial configuration
     if (linux_conf := (boot_entries := Path('/boot/loader/entries')) / conf).exists() and init:
         return
+
+    lib.utils.print_green('[+] Performing initial systemd-boot adjustments')
 
     # Find the configuration with a regex in case we set up another linux.conf
     if init:
@@ -226,6 +233,8 @@ def convert_boot_to_xbootldr(fstab: lib.setup.Fstab, dryrun: bool) -> None:
     # transformation.
     if fstab[(boot := '/boot')].type == 'vfat':
         return
+
+    lib.utils.print_green('[+] Converting /boot to XBOOTLDR')
 
     # umount /boot
     if dryrun:
@@ -287,7 +296,11 @@ def convert_boot_to_xbootldr(fstab: lib.setup.Fstab, dryrun: bool) -> None:
 
 
 def enable_reflector() -> None:
-    if not lib.setup.is_installed('reflector') or has_custom_mirror():
+    if not lib.setup.is_installed('reflector'):
+        lib.utils.print_yellow('[-] reflector not installed, skipping...')
+        return
+    if has_custom_mirror():
+        lib.utils.print_yellow('[-] Using custom mirror, skipping reflector setup...')
         return
 
     reflector_args = [
@@ -318,6 +331,7 @@ def enable_reflector() -> None:
 
 # For archinstall, which causes ^M in /etc/fstab
 def fix_fstab() -> None:
+    lib.utils.print_green('[+] Fixing fstab')
     lib.utils.run(['dos2unix', '/etc/fstab'])
 
 
@@ -371,8 +385,10 @@ def installimage_adjustments(
             '[-] Running installimage_adjustments() requires a Hetzner machine, skipping...'
         )
         return
+    lib.utils.print_green('[+] Performing post-Hetzner installimage adjustments')
 
     # Get the current fstab for adjustments
+    lib.utils.print_green('[+] Adjusting fstab')
     fstab = lib.setup.Fstab()
     fstab.adjust_for_hetzner()
     fstab.write(dryrun=dryrun)
@@ -383,6 +399,7 @@ def installimage_adjustments(
     # Install tools/edid/1280x1024.bin at the parent of that change from a
     # base64 encoded bytes string to ensure it is always available.
     if (modprobe_conf := Path('/etc/modprobe.d/hetzner.conf')).exists():
+        lib.utils.print_green('[+] Adjusting mkinitcpio.conf for EDID firmware')
         modprobe_conf_txt = modprobe_conf.read_text(encoding='utf-8')
 
         modprobe_conf_search = 'edid/1280x1024.bin'
@@ -401,6 +418,7 @@ def installimage_adjustments(
 
     # Drop the additions that Hetzner made to hooks because we do not need them
     if not dryrun:
+        lib.utils.print_green('[+] Adjusting mkinitcpio hooks')
         mkinitcpio_conf['HOOKS'].discard('lvm2')
         mkinitcpio_conf['HOOKS'].discard('mdadm_udev')
 
@@ -581,6 +599,8 @@ def pacman_install_packages() -> None:
     else:
         packages.append('tailscale')
 
+    lib.utils.print_green('[+] Installing initial packages')
+
     # Update and install packages
     pacman_install(['--needed', *packages])
 
@@ -589,11 +609,13 @@ def pacman_install_packages() -> None:
 
 
 def pacman_key_setup() -> None:
+    lib.utils.print_green('[+] Initializing pacman keyring')
     lib.utils.run(['pacman-key', '--init'])
     lib.utils.run(['pacman-key', '--populate', 'archlinux'])
 
 
 def pacman_settings(dryrun: bool = False) -> None:
+    lib.utils.print_green('[+] Configuring pacman')
     conf_text: str | None = None
     # Handle .pacnew file
     new_pacman_conf = PACMAN_CONF.with_suffix(f"{PACMAN_CONF.suffix}.pacnew")
@@ -642,6 +664,7 @@ def pacman_settings(dryrun: bool = False) -> None:
 
 
 def pacman_update() -> None:
+    lib.utils.print_green('[+] Performing system upgrade')
     pacman_install(['-yyu'])
 
 
@@ -661,6 +684,8 @@ def setup_doas(username: str) -> None:
     # sudo is a little bit more functional. Keep it in virtual machines.
     if lib.setup.is_virtual_machine():
         return
+
+    lib.utils.print_green('[+] Configuring doas')
 
     doas_conf_text = (
         '# Allow me to be root for 5 minutes at a time\n'
@@ -695,9 +720,12 @@ def setup_doas(username: str) -> None:
 
 def setup_libvirt(username: str, mkinitcpio_conf: MkinitcpioConf) -> None:
     if not lib.setup.is_installed('libvirt'):
+        lib.utils.print_yellow('[-] libvirt not installed, skipping...')
         return
 
     lib.setup.setup_libvirt(username)
+
+    lib.utils.print_green('[+] Ensuring kvm module is loaded on boot in mkinitcpio.conf')
 
     # For domains with KVM to autostart, the kvm_<vendor> module needs to be
     # loaded during init.
@@ -709,6 +737,7 @@ def setup_libvirt(username: str, mkinitcpio_conf: MkinitcpioConf) -> None:
 
 
 def setup_modules_load_d() -> None:
+    lib.utils.print_green('[+] Configuring automatically loaded kernel modules')
     (vsock_conf := Path('/etc/modules-load.d/vsock.conf')).parent.mkdir(exist_ok=True)
     vsock_conf.write_text("# Needed for 'mkosi ssh' and 'mkosi vm'\nvsock\n", encoding='utf-8')
 
@@ -716,6 +745,8 @@ def setup_modules_load_d() -> None:
 def setup_sudo(username: str) -> None:
     if not lib.setup.is_virtual_machine():
         return
+
+    lib.utils.print_green('[+] Configuring sudo')
 
     if not (sudoers := Path(f"/etc/sudoers.d/00_{username}")).exists():
         msg = f"{sudoers} could not be found?"
@@ -748,9 +779,11 @@ def setup_sudo(username: str) -> None:
 
 def setup_user(username: str, userpass: str) -> None:
     if lib.setup.user_exists(username):
+        lib.utils.print_green('[+] Configuring user account')
         lib.setup.chsh_fish(username)
         lib.setup.add_user_to_group('uucp', username)
     else:
+        lib.utils.print_green('[+] Creating user account')
         if not (fish_path := shutil.which('fish')):
             msg = 'fish not found in PATH?'
             raise RuntimeError(msg)
@@ -766,7 +799,10 @@ def setup_user(username: str, userpass: str) -> None:
 def switch_from_grub_to_systemd_boot(conf: str = 'linux.conf', dryrun: bool = False) -> None:
     # If systemd-boot is already set up, we do not need to do anything further
     if lib.setup.using_systemd_boot():
+        lib.utils.print_yellow('[-] systemd-boot already configured, skipping...')
         return
+
+    lib.utils.print_green('[+] Converting installation from grub to systemd-boot')
 
     # Install systemd-boot to ESP, which will create /boot/loader and
     # /boot/loader/entries.
@@ -838,6 +874,8 @@ def vmware_adjustments(mkinitcpio_conf: MkinitcpioConf) -> None:
     if lib.utils.get_hostname() != 'vmware':
         return
 
+    lib.utils.print_green('[+] Performing initial VMware adjustments')
+
     # https://wiki.archlinux.org/title/VMware/Install_Arch_Linux_as_a_guest#In-kernel_drivers
     vmware_mods: set[str] = {
         'vsock',
@@ -894,6 +932,7 @@ if __name__ == '__main__':
     lib.setup.configure_trusted_networking()
     enable_reflector()
     lib.setup.disable_suspend()
+    lib.utils.print_green('[+] Enabling services and timers')
     lib.setup.systemctl_enable(['sshd.service', 'paccache.timer'])
     lib.setup.enable_tailscale()
     fix_fstab()

@@ -183,17 +183,23 @@ def chsh_fish(username: str) -> None:
 
 def clone_env(username: str) -> None:
     if not (env_tmp := Path('/tmp/env')).exists():  # ruff:ignore[hardcoded-temp-file]
+        lib.utils.print_green('[+] Downloading initial copy of env')
         lib.utils.run(['git', 'clone', 'https://codeberg.org/nathanchance/env.git', env_tmp])
         chown(username, env_tmp)
 
 
 def configure_trusted_networking() -> None:
     if not (requested_ip := lib.utils.get_static_ip(hostname := lib.utils.get_hostname())):
+        lib.utils.print_yellow(f"[+] {hostname} has no static IP assignment, skipping...")
         return
+
+    lib.utils.print_green(f"[+] Configuring networking on {hostname}")
+
     # Validate that the supplied IP address is valid
     check_ip(requested_ip)
 
     # Configure static IP address on the active interface
+    lib.utils.print_green(f"[+] Configuring {hostname} with static IP of {requested_ip}")
     connection_name, interface = get_active_ethernet_info()
     set_ip_addr_for_intf(connection_name, interface, requested_ip)
 
@@ -202,6 +208,7 @@ def configure_trusted_networking() -> None:
     setup_x550_link_speeds(interface)
 
     # Setup /mnt/nas files
+    lib.utils.print_green('[+] Configuring automatic NAS access')
     for file in ('mnt-nas.mount', 'mnt-nas.automount'):
         src = Path(get_env_root(), 'configs/systemd', file)
         dst = Path('/etc/systemd/system', file)
@@ -214,6 +221,7 @@ def configure_trusted_networking() -> None:
     # network-online.target may be reached without the network actually being
     # active (slow NIC?)
     if hostname == 'mac-studio-m1-max':
+        lib.utils.print_green("[+] Dropping '-n' flag from nm-online command")
         no_s_flag_conf_txt = '[Service]\nExecStart=\nExecStart=/usr/bin/nm-online -q\n'
         lib.utils.systemd_drop_in(
             'NetworkManager-wait-online.service', 'no-s-flag', no_s_flag_conf_txt
@@ -223,7 +231,10 @@ def configure_trusted_networking() -> None:
 def disable_suspend() -> None:
     # If machine has a battery, the power profile should be customized manually
     if len(list(Path('/sys/class/power_supply').glob('BAT*'))) > 0:
+        lib.utils.print_yellow('[-] battery powered device, not disabling suspend')
         return
+
+    lib.utils.print_green('[+] Disabling automatic suspend')
 
     # https://wiki.archlinux.org/title/Power_management/Suspend_and_hibernate#Disable_sleep_completely
     (sleep_drop_in := Path('/etc/systemd/sleep.conf.d/disable-sleep.conf')).parent.mkdir(
@@ -248,6 +259,7 @@ def enable_tailscale() -> None:
     if not is_installed('tailscale'):
         return
 
+    lib.utils.print_green('[+] Enabling tailscale service')
     systemctl_enable('tailscaled.service')
 
 
@@ -443,6 +455,8 @@ def partition_drive(
 
 
 def podman_setup(username: str) -> None:
+    lib.utils.print_green('[+] Configuring podman')
+
     line = f"{username}:100000:65536\n"
 
     for letter in ['g', 'u']:
@@ -498,6 +512,7 @@ def set_ip_addr_for_intf(con_name: str, intf: str, ip_addr: str) -> None:
 
 def set_date_time() -> None:
     if is_systemd_init():
+        lib.utils.print_green('[+] Configuring timezone')
         lib.utils.run(['timedatectl', 'set-timezone', 'America/Phoenix'])
 
 
@@ -514,7 +529,10 @@ def setup_initial_fish_config(username: str) -> None:
 
     user_cfg = Path('/home', username, '.config')
     fish_cfg = Path(user_cfg, 'fish/config.fish')
-    if not fish_cfg.is_symlink():
+    if fish_cfg.is_symlink():
+        lib.utils.print_yellow('[-] fish.config already setup, skipping...')
+    else:
+        lib.utils.print_green('[+] Writing initial fish.config')
         fish_cfg.parent.mkdir(mode=0o755, exist_ok=True, parents=True)
         fish_cfg_txt = (
             'if status is-interactive\n'
@@ -559,6 +577,8 @@ def setup_initial_fish_config(username: str) -> None:
 
 
 def setup_libvirt(username: str) -> None:
+    lib.utils.print_green('[+] Performing initial libvirt adjustments')
+
     # Add user to libvirt group for rootless access to system sessions.
     add_user_to_group('libvirt', username)
 
@@ -579,6 +599,8 @@ def setup_virtiofs_automount(mountpoint: str = '/mnt/host') -> None:
     # mount for virtiofs :)
     if not is_virtual_machine():
         return
+
+    lib.utils.print_green('[+] Setting up virtiofs host mount')
 
     # /sys/fs/virtiofs/*/tag is only available in Linux 6.9 and newer:
     # https://git.kernel.org/linus/a8f62f50b4e4ea92a938fca2ec1bd108d7f210e9
@@ -642,8 +664,10 @@ def setup_virtiofs_automount(mountpoint: str = '/mnt/host') -> None:
 
 def setup_ssh_agent(user_name: str) -> None:
     if not Path('/usr/lib/systemd/user/ssh-agent.socket').exists():
+        lib.utils.print_yellow('[-] ssh-agent.socket user unit not available, skipping...')
         return
 
+    lib.utils.print_green('[+] Configuring ssh-agent user service')
     systemctl_cmd = [
         'systemctl',
         '--global',
@@ -655,6 +679,7 @@ def setup_ssh_agent(user_name: str) -> None:
         lib.utils.run(['systemctl', '--global', 'enable', 'ssh-agent.socket'])
 
     if not (ssh_config := Path('/home', user_name, '.ssh/config')).exists():
+        lib.utils.print_green('[+] Configuring ssh to add keys to agent automatically')
         old_umask = os.umask(0o077)
         ssh_config.parent.mkdir(exist_ok=True, parents=True)
         ssh_config.write_text('AddKeysToAgent yes\n', encoding='utf-8')
@@ -663,25 +688,29 @@ def setup_ssh_agent(user_name: str) -> None:
 
 
 def setup_ssh_authorized_keys(user_name: str) -> None:
-    if not (ssh_authorized_keys := Path('/home', user_name, '.ssh/authorized_keys')).exists():
-        old_umask = os.umask(0o077)
-        ssh_authorized_keys.parent.mkdir(exist_ok=True, parents=True)
-        if shutil.which('curl'):
-            cmd = ['curl', '-fLSs']
-        elif shutil.which('wget'):
-            cmd = ['wget', '-q', '-O-']
-        else:
-            msg = 'No suitable download command could be found for downloading SSH key!'
-            raise RuntimeError(msg)
-        ssh_key = lib.utils.chronic(
-            [*cmd, 'https://github.com/nathanchance.keys'], text=None
-        ).stdout
-        ssh_authorized_keys.write_bytes(ssh_key)
-        os.umask(old_umask)
-        chown(user_name, ssh_authorized_keys.parent)
+    if (ssh_authorized_keys := Path('/home', user_name, '.ssh/authorized_keys')).exists():
+        lib.utils.print_yellow('[-] authorized_keys already configured, skipping...')
+        return
+
+    lib.utils.print_green('[+] Setting up authorized_keys in user account')
+    old_umask = os.umask(0o077)
+    ssh_authorized_keys.parent.mkdir(exist_ok=True, parents=True)
+    if shutil.which('curl'):
+        cmd = ['curl', '-fLSs']
+    elif shutil.which('wget'):
+        cmd = ['wget', '-q', '-O-']
+    else:
+        msg = 'No suitable download command could be found for downloading SSH key!'
+        raise RuntimeError(msg)
+    ssh_key = lib.utils.chronic([*cmd, 'https://github.com/nathanchance.keys'], text=None).stdout
+    ssh_authorized_keys.write_bytes(ssh_key)
+    os.umask(old_umask)
+    chown(user_name, ssh_authorized_keys.parent)
 
 
 def setup_sshd() -> None:
+    lib.utils.print_green('[+] Configuring sshd')
+
     # Require ssh keys
     ssh_pubkey_conf = Path('/etc/ssh/sshd_config.d/20-force_publickey_auth.conf')
     ssh_pubkey_conf.parent.mkdir(exist_ok=True, mode=0o755)
@@ -715,7 +744,10 @@ def setup_sudo_symlink() -> None:
 def setup_x550_link_speeds(intf: str) -> None:
     udevadm_props = get_udevadm_properties(f"/sys/class/net/{intf}")
     if 'Ethernet Controller X550' not in udevadm_props.get('ID_MODEL_FROM_DATABASE', ''):
+        lib.utils.print_yellow('[-] X550-T2 not installed in machine, skipping...')
         return
+
+    lib.utils.print_green('[+] Configuring X550-T2 for 2.5Gb and 5Gb link speeds')
 
     valid_macs = (
         'b4:96:91:a5:92:34',

@@ -61,6 +61,7 @@ def prechecks() -> None:
 def resize_rootfs() -> None:
     for line in lib.utils.chronic(['df', '-T']).stdout.splitlines():
         if '/dev/mapper/' in line:
+            lib.utils.print_green('[+] Ensuring rootfs consumes full space of drive')
             dev_mapper_path, dev_mapper_fs_type = line.split(' ')[0:2]
 
             # This can fail if it is already resized to max so don't bother
@@ -74,7 +75,10 @@ def resize_rootfs() -> None:
 
 
 def install_initial_packages() -> None:
+    lib.utils.print_green('[+] Updating system')
     lib.setup.dnf(['update', '-y'])
+
+    lib.utils.print_green('[+] Installing initial packages')
     dnf_install(['dnf-plugins-core'])
 
 
@@ -161,14 +165,18 @@ def install_packages() -> None:
     if lib.utils.get_hostname() == 'aadp':
         packages.append('ipmitool')
 
+    lib.utils.print_green('[+] Installing packages from Fedora')
     dnf_install(packages)
 
     # Install local packages
+    lib.utils.print_green('[+] Installing local packages')
     local_packages = ('modprobed-db',)
     install_local_packages(local_packages)
 
 
 def setup_doas(username: str) -> None:
+    lib.utils.print_green('[+] Configuring doas')
+
     # Fedora provides a doas.conf already, just modify it to suit our needs
     doas_conf, conf_txt = lib.utils.path_and_text('/etc/doas.conf')
     if (persist := 'permit persist :wheel') not in conf_txt:
@@ -228,6 +236,7 @@ def setup_kernel_args() -> None:
     else:
         return
 
+    lib.utils.print_green('[+] Setting up kernel command line')
     grubby_cmd = ['grubby', '--args', ' '.join(args), '--update-kernel', 'ALL']
     lib.utils.run(grubby_cmd)
 
@@ -292,6 +301,7 @@ def setup_modprobe_d() -> None:
 
     # Disable Wi-Fi driver on Mac Studio because it spams dmesg and I only use
     # the ethernet port on it
+    lib.utils.print_green('[+] Disabling Wi-Fi driver')
     (no_wifi_conf := Path('/etc/modprobe.d/nathan-no-wifi.conf')).parent.mkdir(exist_ok=True)
     no_wifi_conf.write_text('blacklist brcmfmac\n', encoding='utf-8')
 
@@ -300,14 +310,17 @@ def setup_mosh() -> None:
     if not shutil.which('firewall-cmd'):
         return
 
+    lib.utils.print_green('[+] Adjusting firewall for mosh')
     lib.utils.run(['firewall-cmd', '--add-port=60000-61000/udp', '--permanent'])
     lib.utils.run(['firewall-cmd', '--reload'])
 
 
 def setup_repos() -> None:
+    lib.utils.print_green('[+] Setting up gh repo')
     dnf_add_repo('https://cli.github.com/packages/rpm/gh-cli.repo')
 
     if machine_is_trusted():
+        lib.utils.print_green('[+] Setting up tailscale repo')
         dnf_add_repo('https://pkgs.tailscale.com/stable/fedora/tailscale.repo')
 
 
