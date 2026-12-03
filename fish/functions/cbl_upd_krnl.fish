@@ -66,7 +66,7 @@ function cbl_upd_krnl -d "Update machine's kernel"
                 run0 reboot
             end
 
-        case chromebox framework-desktop test-desktop-amd-8745HS test-desktop-intel-{11700,n100} test-laptop-intel vm-x86_64
+        case chromebox framework-desktop test-desktop-amd-8745HS test-desktop-intel-{11700,n100} test-laptop-intel thelio vm-x86_64
             __in_container_msg -h
             or return
 
@@ -110,7 +110,7 @@ function cbl_upd_krnl -d "Update machine's kernel"
             # Install kernel and reboot as asked
             install_arch_kernel $install_args $krnl $krnl_pkg
 
-        case hetzner workstation
+        case hetzner
             for arg in $argv
                 switch $arg
                     case -k --kexec -r --reboot

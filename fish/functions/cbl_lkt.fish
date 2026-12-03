@@ -234,7 +234,7 @@ function cbl_lkt -d "Tests a Linux kernel with llvm-kernel-testing"
                 set average_duration 4
             case test-desktop-intel-11700
                 set average_duration 8
-            case workstation
+            case thelio
                 set average_duration 4
         end
         if set -q average_duration; and not set -q no_timeout

@@ -224,7 +224,7 @@ def get_static_ip(host: str) -> str:
         'honeycomb': '10.0.1.17',
         'mac-studio-m1-max': '10.0.1.33',
         'msi-intel-core-10210U': '10.0.1.20',
-        # 'thelio-3990X': '',
+        'thelio-3990X': '10.0.1.39',
     }
     return static_ips.get(host, '')
 

@@ -34,7 +34,7 @@ if test -z "$LOCATION"
             case nathan@msi-intel-core-10210U
                 set -Ux LOCATION test-laptop-intel
             case nathan@thelio-3990X
-                set -Ux LOCATION workstation
+                set -Ux LOCATION thelio
             case nathan@hyperv nathan@qemu nathan@vmware
                 set -Ux LOCATION vm
             case '*'
@@ -51,7 +51,7 @@ end
 switch $LOCATION
     case chromebox
         set -gx CCACHE_MAXSIZE 5G
-    case framework-desktop workstation
+    case framework-desktop thelio
         set -gx CCACHE_MAXSIZE 100G
     case generic test-laptop-intel
         set -gx CCACHE_MAXSIZE 25G
@@ -260,7 +260,7 @@ set -gx LIBVIRT_DEFAULT_URI qemu:///system
 set -gx MENUCONFIG_COLOR blackbg
 
 # Primary locations from list above
-set -gx PRIMARY_LOCATIONS hetzner workstation
+set -gx PRIMARY_LOCATIONS hetzner
 
 # My primary remote IP address
 set -gx MAIN_REMOTE_IP $HETZNER_IP

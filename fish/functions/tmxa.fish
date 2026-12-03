@@ -5,7 +5,7 @@
 function tmxa -d "Attach to a tmux session if it exists, start a new one if not"
     if test -z "$TMUX"
         switch $LOCATION
-            case aadp chromebox framework-desktop honeycomb test-{desktop-intel-{11700,n100},desktop-amd-8745HS,laptop-intel}
+            case aadp chromebox framework-desktop honeycomb test-{desktop-intel-{11700,n100},desktop-amd-8745HS,laptop-intel} thelio
                 set tmuxp_cfg test
             case generic mac-studio
                 if __in_orb
@@ -13,7 +13,7 @@ function tmxa -d "Attach to a tmux session if it exists, start a new one if not"
                 else
                     set tmuxp_cfg generic
                 end
-            case hetzner workstation
+            case hetzner
                 set tmuxp_cfg primary
         end
         if set -q tmuxp_cfg

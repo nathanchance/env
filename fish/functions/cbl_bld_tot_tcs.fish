@@ -21,7 +21,7 @@ function cbl_bld_tot_tcs -d "Build LLVM and binutils from source for kernel deve
     set func_bld (tbf (status function))
 
     switch $LOCATION
-        case aadp hetzner workstation
+        case aadp hetzner thelio
             set bolt true
             set pgo kernel-defconfig-slim
             set validate_uprev kernel

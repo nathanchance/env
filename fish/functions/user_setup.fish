@@ -27,9 +27,9 @@ function user_setup -d "Setup a user account, downloading all files and placing 
 
     # Set "trusted environment" variable to make decisions later
     switch $LOCATION
-        case aadp chromebox framework-desktop honeycomb mac-studio test-desktop-amd-8745HS test-desktop-intel-{11700,n100} test-laptop-intel
+        case aadp chromebox framework-desktop honeycomb mac-studio test-desktop-amd-8745HS test-desktop-intel-{11700,n100} test-laptop-intel thelio
             set trusted_ssh true
-        case hetzner workstation
+        case hetzner
             set trusted_gpg true
             set trusted_ssh true
     end
@@ -262,7 +262,7 @@ rpmbuild/' >>$gitignore
 
     # git repos and source folders
     switch $LOCATION
-        case hetzner workstation
+        case hetzner
             mkdir -p $SRC_FOLDER
 
             set codeberg_repos \
