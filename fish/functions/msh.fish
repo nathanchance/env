@@ -42,6 +42,8 @@ function msh -d "Shorthand for mosh -o" -w mosh
                     set icon 💻
             end
             set title "$icon Fedora"
+        case thelio
+            set title "🟥 Thelio Major"
     end
 
     if test "$tailscale" = true
@@ -62,6 +64,8 @@ function msh -d "Shorthand for mosh -o" -w mosh
                 set host msi-intel-core-10210U
             case mac-studio
                 set host mac-studio-m1-max
+            case thelio
+                set host thelio-3990X
             case '*'
                 __print_error "Unsupported target device for Tailscale: $target"
                 return 1
@@ -69,7 +73,7 @@ function msh -d "Shorthand for mosh -o" -w mosh
         set possible_user_host nathan@$host
     else
         switch $target
-            case aadp amd-desktop-8745HS chromebox framework-desktop hetzner honeycomb intel-desktop-11700 intel-desktop-n100 intel-laptop mac-studio main
+            case aadp amd-desktop-8745HS chromebox framework-desktop hetzner honeycomb intel-desktop-11700 intel-desktop-n100 intel-laptop mac-studio main thelio
                 set possible_user_host nathan@(get_ip $target)
 
             case orb
