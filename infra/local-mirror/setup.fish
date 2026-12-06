@@ -6,6 +6,17 @@ set nspawn_file /etc/systemd/nspawn/$container_name.nspawn
 set host_data_dir /srv/$container_name
 set container_data_dir /srv/mirror
 
+for arg in $argv
+    switch $arg
+        case -m --machinectl
+            set machinectl true
+    end
+end
+
+if set -q machinectl
+    run0 machinectl stop local-mirror
+end
+
 run_mkosi build $src_dir
 or return
 
@@ -52,3 +63,7 @@ or return
 
 # 500 is the UID of our nginx user
 run0 chown -R 500:500 $host_data_dir
+
+if set -q machinectl
+    run0 machinectl start local-mirror
+end
