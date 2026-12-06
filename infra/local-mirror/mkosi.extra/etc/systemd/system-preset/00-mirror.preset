@@ -1,5 +1,5 @@
 enable every-5-minutes@.timer grok-dumb-pull@srv-mirror-git-llvm-llvm\x2dproject.git
-enable daily@.timer paccache@srv-mirror-http-archlinux
+enable daily@.timer paccache@srv-mirror-http-archlinux rpmcache@srv-mirror-http-fedora
 enable fcgiwrap@.socket nginx
 enable grok-fsck@.timer grokmirror
 enable grok-pull@.service grokmirror
