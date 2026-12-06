@@ -6,7 +6,7 @@ Documentation=https://github.com/mricon/grokmirror
 [Service]
 Type=oneshot
 ExecStart=/usr/bin/grok-dumb-pull -v %f
-User=nginx
+User=mirror
 
 [Install]
 WantedBy=multi-user.target

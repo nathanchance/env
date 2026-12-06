@@ -10,8 +10,8 @@ EnvironmentFile=-/etc/default/grokmirror.%i
 ExecStart=/usr/bin/grok-pull -o -c /etc/grokmirror/%i.conf $EXTRA_PULL_OPTS
 Type=simple
 Restart=on-failure
-User=nginx
-Group=nginx
+User=mirror
+Group=mirror
 
 [Install]
 WantedBy=multi-user.target

@@ -61,7 +61,7 @@ run0 systemd-nspawn \
     /usr/bin/python3 /setup_container.py
 or return
 
-# 500 is the UID of our nginx user
+# 500 is the UID of our mirror user
 run0 chown -R 500:500 $host_data_dir
 
 if set -q machinectl
