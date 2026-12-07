@@ -124,11 +124,6 @@ def prepare_source(base_name: str, base_ref: str = 'origin/master') -> None:
             'https://lore.kernel.org/all/20261126000439.318058-1-rosenp@gmail.com/',  # Bluetooth: btintel_pcie: fix context analysis error in YoYo config sets
         ]
 
-    if base_name == 'linux-next-llvm':
-        patches += [
-            'https://lore.kernel.org/all/20261203105952.3324247-1-sashal@kernel.org/',  # Bluetooth: btintel_pcie: Fix context analysis errors on req_lock
-        ]
-
     if base_name in PACMAN_TREES:
         patches += [
             '''\
