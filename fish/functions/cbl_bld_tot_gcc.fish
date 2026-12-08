@@ -44,9 +44,11 @@ function cbl_bld_tot_gcc -d "Build tip of tree GCC (often for comparison against
     make $make_flags
     or return
 
-    for target in (PYTHONPATH=$PY_S python3 -c "from korg_tc import GCCManager; print('\n'.join(item for item in sorted(target for target in GCCManager.TARGETS if target not in ('arm64', 'loongarch', 'riscv'))))")
+    for target in (PYTHONPATH=$PY_S uv run --with requests python3 -c "from korg_tc import GCCManager; print('\n'.join(item for item in sorted(target for target in GCCManager.TARGETS if target not in ('arm64', 'loongarch', 'riscv'))))")
         set -l extra_conf
         switch $target
+            case s390
+                set target s390x
             case x86_64
                 set extra_conf EXTRA_GCC_CONF=--disable-multilib
         end
