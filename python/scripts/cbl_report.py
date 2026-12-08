@@ -284,12 +284,11 @@ def create_monthly_report_file(report_file: Path, report_date: datetime.datetime
         'two AMD-based devices',
     ]
     links = {
+        'ao': '[Alpha-Omega](https://alpha-omega.dev/)',
         'aosp_llvm': "[AOSP's distribution of LLVM](https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/)",
-        'google': '[Google](https://www.google.com/)',
-        'lf': '[the Linux Foundation](https://www.linuxfoundation.org)',
         'linux_next': '[linux-next](https://git.kernel.org/pub/scm/linux/kernel/git/next/linux-next.git/)',
         'lore': '[lore.kernel.org](https://lore.kernel.org/all/?q=f:nathan@kernel.org)',
-        'sponsor': '[sponsoring my work](https://www.linuxfoundation.org/press/press-release/google-funds-linux-kernel-developers-to-focus-exclusively-on-security)',
+        'sponsor': '[sponsoring my work](https://alpha-omega.dev/grants/grantrecipients/)',
         'tuxmake': '[TuxMake](https://tuxmake.org)',
         'werror': '[all developers should be using `CONFIG_WERROR`](https://lore.kernel.org/r/CAHk-=wifoM9VOp-55OZCRcO9MnqQ109UTuCiXeZ-eyX_JcNVGg@mail.gmail.com/)',
     }
@@ -421,8 +420,7 @@ def create_monthly_report_file(report_file: Path, report_date: datetime.datetime
                                                                            '\n'
         '## Special thanks'                                                '\n'
                                                                            '\n'
-        f"Special thanks to {links['google']} and {links['lf']} for "
-        f"{links['sponsor']}."                                             '\n'
+        f"Special thanks to {links['ao']} for {links['sponsor']}."         '\n'
     )
     # fmt: on
 
