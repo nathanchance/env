@@ -98,17 +98,23 @@ if command -q fd
     set -agx FZF_DEFAULT_OPTS --ansi
 end
 
-if command -q zoxide; and status is-interactive
-    # Maintain separate databases for host and container so that
-    # there are not duplicate paths from /run/host/home and /home
-    set -l zo_cfg $HOME/.local/share/zoxide
-    if __in_container
-        set -gx _ZO_DATA_DIR $zo_cfg/container
-    else
-        set -gx _ZO_DATA_DIR $zo_cfg/host
+if status is-interactive
+    if command -q atuin
+        atuin init fish | source
     end
 
-    zoxide init --hook prompt fish | source
+    if command -q zoxide
+        # Maintain separate databases for host and container so that
+        # there are not duplicate paths from /run/host/home and /home
+        set -l zo_cfg $HOME/.local/share/zoxide
+        if __in_container
+            set -gx _ZO_DATA_DIR $zo_cfg/container
+        else
+            set -gx _ZO_DATA_DIR $zo_cfg/host
+        end
+
+        zoxide init --hook prompt fish | source
+    end
 end
 
 if test -d $CARGO_HOME/bin
