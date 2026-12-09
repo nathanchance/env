@@ -111,9 +111,8 @@ function cbl_bld_tot_tcs -d "Build LLVM and binutils from source for kernel deve
         end
 
         __stripall $bntls_install
-        if __is_location_primary
-            cbl_upd_software_symlinks binutils $bntls_install; or return
-        end
+        cbl_upd_software_symlinks binutils $bntls_install
+        or return
     end
 
     set llvm_project $tc_bld/src/llvm-project
@@ -388,7 +387,5 @@ res.check_returncode()"
     end
 
     __stripall $llvm_install
-    if __is_location_primary
-        cbl_upd_software_symlinks llvm $llvm_install
-    end
+    cbl_upd_software_symlinks llvm $llvm_install
 end
