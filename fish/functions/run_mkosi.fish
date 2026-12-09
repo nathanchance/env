@@ -261,6 +261,7 @@ function run_mkosi -d "Run mkosi with various arguments"
         end
         if set -q tools_mirror
             set -a tools_mkosi_args \
+                --mirror $tools_mirror \
                 --tools-tree-mirror $tools_mirror
         end
         $mkosi_root \
