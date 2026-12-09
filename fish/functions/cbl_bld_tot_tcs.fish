@@ -122,7 +122,7 @@ function cbl_bld_tot_tcs -d "Build LLVM and binutils from source for kernel deve
     end
     if not __is_shallow_clone $llvm_project; and not __has_detached_head $llvm_project
         git -C $llvm_project rh
-        if test "$skip_uprev" != true; and not git -C $llvm_project pull --rebase
+        if test "$skip_uprev" != true; and not git $LOCAL_GIT_MIRROR_ARGS -C $llvm_project pull --rebase
             set message "llvm-project.git failed to rebase/update"
             __print_error "$message"
             __tg_msg "$message"
