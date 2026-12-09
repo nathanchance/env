@@ -125,7 +125,7 @@ def download_items(targets: list[str], network_folder: Path) -> None:
             arch_day = '.01'
             arch_date = datetime.datetime.now(datetime.UTC).strftime("%Y.%m") + arch_day
 
-            base_arch_url = f"https://mirrors.edge.kernel.org/archlinux/iso/{arch_date}"
+            base_arch_url = f"https://mirror.arizona.edu/archlinux/iso/{arch_date}"
             item = DownloadItem()
             item.containing_folder = Path(firmware_folder, 'Arch')
             item.file_url = f"{base_arch_url}/archlinux-{arch_date}-x86_64.iso"
@@ -166,7 +166,7 @@ def download_items(targets: list[str], network_folder: Path) -> None:
 
             for arch in debian_arches:
                 arch_debian_folder = Path(firmware_folder, target.capitalize(), debian_ver, arch)
-                arch_debian_url = f"https://cdimage.debian.org/debian-cd/current/{arch}"
+                arch_debian_url = f"https://mirror.arizona.edu/debian-cd/current/{arch}"
 
                 netinst_item = DownloadItem()
                 netinst_item.containing_folder = arch_debian_folder
@@ -194,7 +194,7 @@ def download_items(targets: list[str], network_folder: Path) -> None:
             workstation_iso_ver = '1.7'
 
             # Base URLs
-            base_fedora_url = f"https://mirrors.edge.kernel.org/fedora/releases/{'test/' if '_Beta' in fedora_ver else ''}{fedora_ver}"
+            base_fedora_url = f"https://mirror.arizona.edu/fedora/linux/releases/{'test/' if '_Beta' in fedora_ver else ''}{fedora_ver}"
 
             # Server
             for arch in fedora_arches:
