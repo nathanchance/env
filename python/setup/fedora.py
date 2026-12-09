@@ -252,7 +252,7 @@ def setup_rpm_mirror(recreate=False) -> None:
     if lib.utils.local_mirror_is_available():
         lib.utils.print_green('[+] Using local mirror')
         mirror_url = f"http://{lib.utils.LOCAL_MIRROR_IP}:50002/linux"
-        base_repo = '00-hetzner-mirror.repo'
+        base_repo = '00-local-mirror.repo'
     elif lib.utils.address_is_reachable('mirror.hetzner.com'):
         lib.utils.print_green('[+] Using internal Hetzner mirror')
         mirror_url = 'https://mirror.hetzner.com/fedora'
