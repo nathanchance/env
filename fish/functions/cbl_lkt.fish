@@ -93,7 +93,7 @@ function cbl_lkt -d "Tests a Linux kernel with llvm-kernel-testing"
     end
 
     # We assume that the dependencies are available in an image other than nathan/dev/arch
-    if test "$system_binaries" != true
+    if __is_location_primary; and test "$system_binaries" != true
         if test -z "$llvm_prefix$binutils_prefix$tc_prefix"
             if test -e $CBL_TC_BNTL
                 set binutils_prefix (path dirname $CBL_TC_BNTL)
