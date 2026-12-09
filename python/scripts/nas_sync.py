@@ -17,6 +17,7 @@ import os
 import sys
 from argparse import ArgumentParser
 from pathlib import Path
+from subprocess import CalledProcessError
 
 import requests
 
@@ -32,7 +33,7 @@ class DownloadItem:
         self.containing_folder: Path | None = None
         self.sha_url: str = ''
 
-    def download_if_necessary(self) -> None:
+    def download_if_necessary(self, wget=True) -> None:
         if not self.containing_folder:
             msg = 'Containing folder not configured?'
             raise RuntimeError(msg)
@@ -44,6 +45,13 @@ class DownloadItem:
 
         if (target := Path(self.containing_folder, self.base_file)).exists():
             lib.utils.print_yellow(f"SKIP: {self.base_file} already downloaded!")
+        elif wget:
+            target.parent.mkdir(exist_ok=True, parents=True)
+            try:
+                lib.utils.run(['wget', '-O', target, self.file_url])
+            except CalledProcessError:
+                target.unlink()
+                raise
         else:
             target.parent.mkdir(exist_ok=True, parents=True)
             lib.utils.print_green(f"INFO: {self.base_file} downloading...")
