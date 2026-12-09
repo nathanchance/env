@@ -162,7 +162,7 @@ def download_items(targets: list[str], network_folder: Path) -> None:
 
         elif target == 'debian':
             debian_arches = ['amd64', 'arm64', 'armhf']
-            debian_ver = '13.6.0'
+            debian_ver = '13.8.0'
 
             for arch in debian_arches:
                 arch_debian_folder = Path(firmware_folder, target.capitalize(), debian_ver, arch)
@@ -189,9 +189,9 @@ def download_items(targets: list[str], network_folder: Path) -> None:
             subfolder = Path(firmware_folder, target.capitalize())
 
             # Constants to update
-            fedora_ver = '44'
-            server_iso_ver = '1.7'
-            workstation_iso_ver = '1.7'
+            fedora_ver = '45'
+            server_iso_ver = '1.4'
+            workstation_iso_ver = '1.4'
 
             # Base URLs
             base_fedora_url = f"https://mirror.arizona.edu/fedora/linux/releases/{'test/' if '_Beta' in fedora_ver else ''}{fedora_ver}"
@@ -224,7 +224,7 @@ def download_items(targets: list[str], network_folder: Path) -> None:
                 items.append(item)
 
         elif target == 'ipsw':
-            mac_versions = ('26', '15', '14', '13', '12')
+            mac_versions = ('27', '26', '15', '14', '13', '12')
 
             for mac_version in mac_versions:
                 item = DownloadItem()
