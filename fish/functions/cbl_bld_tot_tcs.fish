@@ -131,6 +131,8 @@ function cbl_bld_tot_tcs -d "Build LLVM and binutils from source for kernel deve
     end
 
     # Add patches to revert here
+    # https://github.com/llvm/llvm-project/pull/233531#issuecomment-7542594210
+    set -a reverts https://github.com/llvm/llvm-project/commit/09bd0db716da9708136f4b72a9875230a49d3822 # [MachinePipeliner] Fix stale epilog value for chained loop-carried PHIs (#233531)
     for revert in $reverts
         if string match -qr 'https?://' $revert
             set -l revert (path basename $revert)
