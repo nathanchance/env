@@ -38,6 +38,14 @@ on run argv
 		end if
 
 		if local_remotes is equal to true
+			# Thelio Major
+			set ntab to new tab in win
+			set term to focused terminal of ntab
+			input text "msh thelio" to term
+			if prepare_only is equal to false
+				send key "enter" to term
+			end if
+
 			# Framework Desktop
 			set ntab to new tab in win
 			set term to focused terminal of ntab
