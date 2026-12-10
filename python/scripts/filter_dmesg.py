@@ -97,6 +97,13 @@ ALLOWLIST = {
         r"nvme [0-9a-f:.]+\s+\[ 0\] RxErr\s+",
         # Firmware bug, cannot care
         r"arch_timer: \[Firmware Bug\]: VHE\-capable CPU without EL2 virtual timer interrupt",
+        # This system does not support ASPM but the PCI core honors r8169's
+        # request to force disable it after
+        # https://git.kernel.org/linus/2cbfd6c8dcfc9c5539d0ffca22b5609593f93c03
+        r"pcieport 0005:00:01\.0: PCIe Bus Error: severity=Uncorrectable \(Non-Fatal\)",
+        r"pcieport 0005:00:01\.0:   device \[1def:e111\] error status/mask=00100000/00400000",
+        r"pcieport 0005:00:01\.0:   \[20\] UnsupReq          \| Receiver    \| Transaction Layer \(First\)",
+        r"pcieport 0005:00:01\.0: AER:   TLP Header: 0x34000000 0x01000010 0x00000000 0x00000000",
     ],
     'ax162': [
         r"i2c_designware AMDI[0-9:]+ Unknown Synopsys component type: 0xf+",
