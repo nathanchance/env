@@ -62,6 +62,14 @@ on run argv
 				send key "enter" to term
 			end if
 
+			# Mac Studio
+			set ntab to new tab in win
+			set term to focused terminal of ntab
+			input text "msh mac-studio" to term
+			if prepare_only is equal to false
+				send key "enter" to term
+			end if
+
 			# AMD Beelink
 			set ntab to new tab in win
 			set term to focused terminal of ntab
@@ -106,14 +114,6 @@ on run argv
 			set ntab to new tab in win
 			set term to focused terminal of ntab
 			input text "msh chromebox" to term
-			if prepare_only is equal to false
-				send key "enter" to term
-			end if
-
-			# Mac Studio
-			set ntab to new tab in win
-			set term to focused terminal of ntab
-			input text "msh mac-studio" to term
 			if prepare_only is equal to false
 				send key "enter" to term
 			end if
