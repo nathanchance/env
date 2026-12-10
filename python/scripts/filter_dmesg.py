@@ -10,6 +10,7 @@ import lib.utils
 
 lib.utils.handle_help_arg('Filter dmesg for known warnings')
 
+
 BT_LE_CODED_PHY = (
     r"Bluetooth: hci0: HCI LE Coded PHY feature bit is set, but its usage is not supported\."
 )
@@ -17,6 +18,7 @@ AMDGPU_KVM_ERRORS = [
     r"amdgpu [0-9a-f:.]+ \[drm\] Failed to setup vendor infoframe on connector HDMI\-A\-1: \-22",
     r"amdgpu [0-9a-f:.]+ \[drm\] REG_WAIT timeout 1us \* 100000 tries \- optc\d+_disable_crtc line:\d+",
 ]
+AMDGPU_DISCOVERY_ERROR = r"amdgpu [0-9a-f:.]+ invalid ip discovery table id \d+ specified"
 SYSTEMD_BPF = [
     'System call bpf cannot be resolved as libseccomp is not available, ignoring: Operation not supported',
 ]
@@ -116,6 +118,8 @@ ALLOWLIST = {
         r"kvm_amd: \[Firmware Bug\]: Cannot enable x2AVIC, AVIC is unsupported",
         # Don't care, I don't use Bluetooth on this machine
         BT_LE_CODED_PHY,
+        # Happens on multiple machines but driver probes fine
+        AMDGPU_DISCOVERY_ERROR,
     ],
     'beelink-intel-n100': [
         # Holy BIOS issues Batman!
@@ -157,6 +161,8 @@ ALLOWLIST = {
         r"btusb [0-9:.-]+: failed to enumerate endpoints",
         # This is expected: https://git.kernel.org/next/linux-next/c/36e258fc97772e1869c07b5f823061654288db51
         r"\[Firmware Bug\]: disabling VPD access \(can't determine size of non\-standard VPD format\)",
+        # Happens on multiple machines but driver probes fine
+        AMDGPU_DISCOVERY_ERROR,
     ],
     'honeycomb': [
         # Firmware problem?
