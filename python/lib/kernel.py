@@ -109,10 +109,7 @@ def prepare_source(base_name: str, base_ref: str = 'origin/master') -> None:
     if base_name == 'linux-mainline-llvm':
         patches += [
             'https://git.kernel.org/axboe/p/ae1171f38098098e88c13c38e462d27babb50038',  # blk-throttle: Avoid unsequenced accesses to jiffies in throtl_schedule_pending_timer()
-        ]
-    if base_name in PACMAN_TREES:
-        patches += [
-            'https://github.com/evdenis/linux/commit/c1a8feb71ba8613108b212c705a48e0e136d8c3a.patch',  # floppy: Avoid unsequenced accesses to jiffies in show_floppy()
+            'https://git.kernel.org/axboe/p/c1a8feb71ba8613108b212c705a48e0e136d8c3a',  # floppy: Avoid unsequenced accesses to jiffies in show_floppy()
         ]
     if base_name in NEXT_TREES:
         patches += [
