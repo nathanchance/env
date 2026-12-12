@@ -209,12 +209,12 @@ ALLOWLIST = {
         'tsc: Unable to calibrate against PIT',
         'rndis_host [0-9:.-]+ ACM capabilities 06, not really RNDIS?',
         # Firmware issue, cannot care
-        r"ACPI BIOS Error \(bug\): Failure creating named object \[\\_SB.I2C[A-Z].[A-Z0-9]+\], AE_ALREADY_EXISTS \(20260930/dswload2-327\)",
-        r"ACPI Error: AE_ALREADY_EXISTS, During name lookup/catalog \(20260930/psobject-220\)",
+        r"ACPI BIOS Error \(bug\): Failure creating named object \[\\_SB.I2C[A-Z].[A-Z0-9]+\], AE_ALREADY_EXISTS \(\d+/dswload2-\d+\)",
+        r"ACPI Error: AE_ALREADY_EXISTS, During name lookup/catalog \(\d+/psobject-220\)",
         r"amd_pstate: min_freq\(0\) or max_freq\(0\) or nominal_freq\(0\) value is incorrect",
         r"amd_pstate: Failed to initialize CPU \d+: -22",
         'amd_pstate: failed to register with return -19',
-        r"ACPI Warning: SystemIO range [x0-9A-F-]+ conflicts with OpRegion [x0-9A-F-]+ \(\\GSA1\.SMBI\) \(20260930/utaddress-204\)",
+        r"ACPI Warning: SystemIO range [x0-9A-F-]+ conflicts with OpRegion [x0-9A-F-]+ \(\\GSA1\.SMBI\) \(\d+/utaddress-\d+\)",
         r"snd_hda_intel [0-9a-f:.]+ no codecs found!",
         # Don't have any USB devices plugged into this machine on the regular
         'usb: port power management may be unreliable',
