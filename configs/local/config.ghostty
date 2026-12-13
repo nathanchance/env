@@ -12,11 +12,12 @@ font-thicken-strength = 127
 keybind = alt+left=unbind
 keybind = alt+right=unbind
 keybind = cmd+down=text:\x1b[6~
+keybind = cmd+enter=unbind
 keybind = cmd+left=text:\x1bOH
 keybind = cmd+right=text:\x1bOF
 keybind = cmd+shift+r=prompt_tab_title
 keybind = cmd+up=text:\x1b[5~
-keybind = cmd+enter=unbind
+macos-icon = holographic
 macos-option-as-alt = left
 maximize = true
 shell-integration-features = ssh-env
