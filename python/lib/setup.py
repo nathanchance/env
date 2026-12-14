@@ -206,6 +206,8 @@ def configure_trusted_networking() -> None:
     # Adjust advertised auto negotiation speeds on X550-T2 NICs
     # to allow 2.5GbE
     setup_x550_link_speeds(interface)
+    # Configure Wake-on-LAN for certain machines
+    setup_wake_on_lan(hostname)
 
     # Setup /mnt/nas files
     lib.utils.print_green('[+] Configuring automatic NAS access')
@@ -739,6 +741,26 @@ def setup_sudo_symlink() -> None:
     sudo_bin.symlink_to(relative_doas)
 
     lib.utils.run(['stow', '-d', sudo_prefix.parent, '-R', sudo_prefix.name, '-v'])
+
+
+def setup_wake_on_lan(hostname: str) -> None:
+    wol_hosts = {
+        'aadp': '1c:86:0b:37:96:e2',
+        'asus-intel-core-11700': '1c:86:0b:37:96:68',
+        'framework-amd-ryzen-maxplus-395': '9c:bf:0d:00:ed:6f',
+        'thelio-3990X': '1a:4b:24:cd:c0:5b',
+    }
+    if not (mac_addr := wol_hosts.get(hostname)):
+        lib.utils.print_yellow('[-] Not configuring Wake-on-LAN')
+        return
+
+    lib.utils.print_green('[+] Enabling Wake-on-LAN')
+    rates_conf = Path('/etc/systemd/network/99-default.link.d/00-wake-on-lan.conf')
+    if not rates_conf.parent.exists():
+        rates_conf.parent.mkdir(mode=0o755)
+    rates_conf_txt = f'[Match]\nPermanentMACAddress={mac_addr}\n\n[Link]\nWakeOnLan=magic\n'
+    rates_conf.write_text(rates_conf_txt, encoding='utf-8')
+    rates_conf.chmod(0o644)
 
 
 def setup_x550_link_speeds(intf: str) -> None:
