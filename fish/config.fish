@@ -51,6 +51,14 @@ switch $LOCATION
         end
 
         set -l tty (tty)
+        if __in_container
+            if not test -e /etc/ephemeral; and not set -q GPG_TTY
+                set -gx GPG_TTY $tty
+                gpg_key_cache
+            end
+        else
+            gpg_key_cache
+        end
         if not string match -qr tty $tty; and status is-interactive
             __start_tmux
         end
@@ -64,13 +72,7 @@ switch $LOCATION
                     fish_add_path -gm $item
                 end
             end
-
-            if not test -e /etc/ephemeral; and not set -q GPG_TTY
-                set -gx GPG_TTY $tty
-                gpg_key_cache
-            end
         else
-            gpg_key_cache
             __tmux_ssh_fixup
         end
 
