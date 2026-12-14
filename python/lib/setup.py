@@ -785,7 +785,7 @@ def setup_x550_link_speeds(intf: str) -> None:
         '10000baset-full',
     )
 
-    rates_conf = Path('/etc/systemd/network/99-default.link.d/x550-t2-rates.conf')
+    rates_conf = Path('/etc/systemd/network/99-default.link.d/00-x550-t2-rates.conf')
     if not rates_conf.parent.exists():
         rates_conf.parent.mkdir(mode=0o755)
     rates_conf_txt = (
