@@ -20,6 +20,7 @@ switch $LOCATION
     case mac
         fish_add_path -ag /opt/homebrew/sbin
         fish_add_path -ag /opt/homebrew/bin
+        fish_add_path -ag /Applications/Caffeinated.app/Contents/Helpers # for caffeinated
 
         set -gx MANPATH /opt/homebrew/share/man /usr/share/man
         set -gx INFOPATH /opt/homebrew/share/info /usr/share/info
