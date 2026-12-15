@@ -209,7 +209,8 @@ class GCCManager(ToolchainManager):
         'riscv',  # accept kernel value for riscv64
         'riscv32',
         'riscv64',
-        's390',
+        's390',  # accept kernel value for s390
+        's390x',
         'sparc',  # accept kernel value for sparc64
         'sparc64',
         'x86_64',
@@ -223,7 +224,7 @@ class GCCManager(ToolchainManager):
         self.latest_versions: dict[int, str] = LATEST_GCC_VERSIONS
 
     @staticmethod
-    def canonicalize_target(value: str) -> str:
+    def canonicalize_target(value: str, version: int) -> str:
         if 'linux' in value:
             return value
 
@@ -237,11 +238,17 @@ class GCCManager(ToolchainManager):
             'riscv': 'riscv64',
             'sparc': 'sparc64',
         }
+        # With GCC 13.5.0 and newer, the 64-bit target should be used since it
+        # is available. Otherwise, we need to use the 32-bit target.
+        if version >= 13:
+            kernel_to_gcc['s390'] = 's390x'
+        else:
+            kernel_to_gcc['s390x'] = 's390'
         return f"{kernel_to_gcc.get(value, value)}-linux{suffix}"
 
     def get_cc_as_path(self, version: int, target: str) -> Path:
         full_version = LATEST_GCC_VERSIONS[version]
-        canonical_target = self.canonicalize_target(target)
+        canonical_target = self.canonicalize_target(target, version)
 
         return Path(os.environ['CBL_TC_GCC_STORE'], full_version, f"bin/{canonical_target}-")
 
@@ -262,7 +269,9 @@ class GCCManager(ToolchainManager):
         }[self.host_arch]
 
         for major_version in self.versions:
-            targets: list[str] = sorted({self.canonicalize_target(val) for val in self.targets})
+            targets: list[str] = sorted(
+                {self.canonicalize_target(val, major_version) for val in self.targets}
+            )
 
             # No GCC 5.5.0 aarch64-linux on aarch64?
             if self.host_arch == 'aarch64' and 'aarch64-linux' in targets and major_version == 5:
