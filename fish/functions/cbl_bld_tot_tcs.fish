@@ -130,8 +130,6 @@ function cbl_bld_tot_tcs -d "Build LLVM and binutils from source for kernel deve
     end
 
     # Add patches to revert here
-    # https://github.com/llvm/llvm-project/issues/253484
-    set -a reverts https://github.com/llvm/llvm-project/commit/09bd0db716da9708136f4b72a9875230a49d3822 # [MachinePipeliner] Fix stale epilog value for chained loop-carried PHIs (#233531)
     for revert in $reverts
         if string match -qr 'https?://' $revert
             set -l revert (path basename $revert)
@@ -152,6 +150,8 @@ function cbl_bld_tot_tcs -d "Build LLVM and binutils from source for kernel deve
     end
 
     # Add in-review patches here
+    # https://github.com/llvm/llvm-project/issues/253484
+    set -a gh_prs https://github.com/llvm/llvm-project/pull/253507 # [MachinePipeliner] Fix missing block indexes after peeling
     for gh_pr in $gh_prs
         if gh_llvm pr view --json state (path basename $gh_pr) | python3 -c "import json, sys; sys.exit(0 if json.load(sys.stdin)['state'] == 'MERGED' else 1)"
             __print_warning "$gh_pr has already been merged, skipping..."
