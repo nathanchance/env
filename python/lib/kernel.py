@@ -113,7 +113,7 @@ def prepare_source(base_name: str, base_ref: str = 'origin/master') -> None:
         ]
     if base_name in NEXT_TREES:
         patches += [
-            'https://lore.kernel.org/all/20261115-ceph-wunsequenced-v1-1-6910c560ba9b@kernel.org/',  # libceph: Avoid unsequenced accesses to jiffies in dump_linger_request()
+            'https://lore.kernel.org/all/20261217-ceph-wunsequenced-v2-1-ab00c1284ed9@kernel.org/',  # libceph: Avoid unsequenced accesses to jiffies in dump_linger_request()
         ]
 
     if base_name in NEXT_TREES:
