@@ -146,7 +146,7 @@ def download_items(targets: list[str], network_folder: Path) -> None:
                 continue
 
             repos: dict[str, str] = {
-                'binutils': 'https://sourceware.org/git/binutils-gdb.git',
+                'binutils': 'https://git.binutils.coretoolchain.dev/binutils-gdb',
                 'linux': 'https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/',
                 'linux-next': 'https://git.kernel.org/pub/scm/linux/kernel/git/next/linux-next.git/',
                 'linux-stable': 'https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/',

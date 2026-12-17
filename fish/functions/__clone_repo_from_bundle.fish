@@ -12,7 +12,7 @@ function __clone_repo_from_bundle -d "Clone repo using a clone bundle if possibl
     set repo $argv[1]
     switch $repo
         case binutils
-            set url https://sourceware.org/git/binutils-gdb.git
+            set url https://git.binutils.coretoolchain.dev/binutils-gdb
         case linux
             set user_repo torvalds/linux
         case linux-next

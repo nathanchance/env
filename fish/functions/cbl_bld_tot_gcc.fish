@@ -7,7 +7,7 @@ function cbl_bld_tot_gcc -d "Build tip of tree GCC (often for comparison against
         set gcc_src $CBL_SRC_C/gcc
     end
     if not test -d $gcc_src
-        git clone https://gcc.gnu.org/git/gcc.git $gcc_src
+        git clone https://git.gcc.coretoolchain.dev/gcc $gcc_src
         or return
     end
 
