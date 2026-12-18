@@ -103,17 +103,9 @@ def prepare_source(base_name: str, base_ref: str = 'origin/master') -> None:
 
     # Patching section
     # New -Wunsequenced warnings
-    patches += [
-        'https://lore.kernel.org/all/20261116-topology-wunsequenced-v2-1-54611119172b@kernel.org/',  # sched/topology: Avoid unsequenced accesses to jiffies in sd_init()
-    ]
     if base_name == 'linux-mainline-llvm':
         patches += [
-            'https://git.kernel.org/axboe/p/ae1171f38098098e88c13c38e462d27babb50038',  # blk-throttle: Avoid unsequenced accesses to jiffies in throtl_schedule_pending_timer()
-            'https://git.kernel.org/axboe/p/c1a8feb71ba8613108b212c705a48e0e136d8c3a',  # floppy: Avoid unsequenced accesses to jiffies in show_floppy()
-        ]
-    if base_name in NEXT_TREES:
-        patches += [
-            'https://lore.kernel.org/all/20261217-ceph-wunsequenced-v2-1-ab00c1284ed9@kernel.org/',  # libceph: Avoid unsequenced accesses to jiffies in dump_linger_request()
+            'https://git.kernel.org/kbuild/p/78630b946bdd7b6ff208d49aaab4aa1a5294620c',  # kbuild: Move clang's -Wunsequenced-volatile to W=2
         ]
 
     if base_name in NEXT_TREES:
