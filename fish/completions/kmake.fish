@@ -126,6 +126,7 @@ function __kmake_pos_args
 
     # Static variables that only have one option
     set possible_static_vars \
+        INSTALL_MOD_STRIP \
         LLVM_IAS
     for var in $possible_static_vars
         if contains $var $defined_vars
@@ -133,6 +134,9 @@ function __kmake_pos_args
         end
 
         switch $var
+            case INSTALL_MOD_STRIP
+                set -a static_vars $var=1
+
             case LLVM_IAS
                 if test -e $srctree/scripts/Makefile.clang
                     set -a static_vars LLVM_IAS=0
