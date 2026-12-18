@@ -30,7 +30,7 @@ fetch_tarball() {
     fi
 }
 
-cmake_version=4.5.1
+cmake_version=4.5.2
 case "$ARCHITECTURE" in
     "arm64") arch=aarch64 ;;
     "x86-64") arch=x86_64 ;;
