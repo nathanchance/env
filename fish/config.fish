@@ -104,6 +104,9 @@ end
 if status is-interactive
     if command -q atuin
         atuin init fish | source
+        if test "$LOCATION" != mac
+            set -gx ATUIN_CONFIG_DIR $ENV_FOLDER/configs/atuin/linux
+        end
     end
 
     if command -q zoxide
