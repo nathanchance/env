@@ -19,9 +19,14 @@ function setup_systemd_files -d "Set up various systemd files"
         end
     end
     set systemd_configs $ENV_FOLDER/configs/systemd
+    set user_cfg_dir $HOME/.config/systemd/user
 
     for target in $targets
         switch $target
+            case atuin-daemon
+                set user_files \
+                    atuin-daemon.{service,socket}
+
             case env
                 set env_file $HOME/.config/environment.d/50-personal-env.conf
                 mkdir -p (path dirname $env_file)
@@ -47,15 +52,17 @@ and chmod 644 /etc/systemd/system/mnt-nas.{auto,}mount
 and systemctl enable --now mnt-nas.automount"
 
             case user
-                set user_cfg_dir $HOME/.config/systemd/user
                 set user_files \
                     nas-bundles.{service,timer}
+        end
 
-                mkdir -p $user_cfg_dir
-                for user_file in $systemd_configs/$user_files
-                    ln -fnrsv $user_file $user_cfg_dir
-                    or return
-                end
+        if set -q user_files
+            mkdir -p $user_cfg_dir
+            for user_file in $systemd_configs/$user_files
+                ln -fnrsv $user_file $user_cfg_dir
+                or return
+            end
+            set -e user_files
         end
     end
 end

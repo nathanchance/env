@@ -1,0 +1,11 @@
+[Unit]
+Description=Atuin daemon
+Requires=atuin-daemon.socket
+
+[Service]
+ExecStart=/usr/bin/atuin daemon start
+Restart=on-failure
+
+[Install]
+Also=atuin-daemon.socket
+WantedBy=default.target

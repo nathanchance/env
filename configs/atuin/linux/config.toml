@@ -278,7 +278,7 @@ enabled = true
 
 ## Automatically start and manage the daemon when needed.
 ## Not compatible with `systemd_socket = true`.
-autostart = true
+autostart = false
 
 ## How often the daemon should sync in seconds
 # sync_frequency = 300
@@ -291,13 +291,13 @@ autostart = true
 # socket_path = "/custom/path/to/atuin.sock"
 
 ## The daemon pidfile used for lifecycle management.
-# pidfile_path = "~/.atuin/data/atuin-daemon.pid"
+pidfile_path = "$XDG_RUNTIME_DIR/atuin-daemon.pid"
 
 ## Use systemd socket activation rather than opening the given path (the path must still be correct).
 ## Note: setting this to true changes the default value of socket_path; see above.
 ## linux: false
 ## mac/windows: Not Supported
-# systemd_socket = false
+systemd_socket = true
 
 ## The port that should be used for TCP on non unix systems
 # tcp_port = 8889
