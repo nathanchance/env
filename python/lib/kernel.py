@@ -102,12 +102,6 @@ def prepare_source(base_name: str, base_ref: str = 'origin/master') -> None:
     commits: list[str] = []
 
     # Patching section
-    # New -Wunsequenced warnings
-    if base_name == 'linux-mainline-llvm':
-        patches += [
-            'https://git.kernel.org/kbuild/p/78630b946bdd7b6ff208d49aaab4aa1a5294620c',  # kbuild: Move clang's -Wunsequenced-volatile to W=2
-        ]
-
     if base_name in NEXT_TREES:
         patches += [
             'https://lore.kernel.org/all/20261126000439.318058-1-rosenp@gmail.com/',  # Bluetooth: btintel_pcie: fix context analysis error in YoYo config sets
