@@ -8,7 +8,7 @@ function cbl_gen_tc_bld_lnx_tar -d "Generate Linux tarball for $CBL_TC_BLD from 
         return 1
     end
 
-    string match -grq "(?<prefix>linux-(?<ver>\d+.\d+-rc\d+))'" <$CBL_TC_BLD/build-llvm.py
+    string match -grq "(?<prefix>linux-(?<ver>\d+.\d+(?:-rc\d+)?))'" <$CBL_TC_BLD/build-llvm.py
 
     set dst $CBL_TC_BLD/src/$prefix.tar.gz
     if test -e $dst
