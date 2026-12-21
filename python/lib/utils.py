@@ -183,7 +183,7 @@ def get_git_mirror_args() -> list[str]:
         for mirrored_host in mirrored_hosts:
             mirror_args += [
                 '-c',
-                f"url.http://{LOCAL_MIRROR_IP}:50000/git/.insteadOf=https://{mirrored_host}/",
+                f"url.git://{LOCAL_MIRROR_IP}/.insteadOf=https://{mirrored_host}/",
             ]
     return mirror_args
 

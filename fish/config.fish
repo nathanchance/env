@@ -90,8 +90,8 @@ set -gx LOCAL_FEDORA_MIRROR http://$LOCAL_MIRROR_IP:50002
 # LOCAL_PACMAN_MIRROR is used within __local_mirror_is_available
 if __local_mirror_is_available
     set -gx LOCAL_GIT_MIRROR_ARGS \
-        -c url."http://$LOCAL_MIRROR_IP:50000/git/".insteadOf="https://git.kernel.org/" \
-        -c url."http://$LOCAL_MIRROR_IP:50000/git/".insteadOf="https://github.com/"
+        -c url."git://$LOCAL_MIRROR_IP/".insteadOf="https://git.kernel.org/" \
+        -c url."git://$LOCAL_MIRROR_IP/".insteadOf="https://github.com/"
 
     set -gx UV_ASTRAL_MIRROR_URL http://$LOCAL_MIRROR_IP:50003
 end
