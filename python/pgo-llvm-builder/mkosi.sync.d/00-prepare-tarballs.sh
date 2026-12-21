@@ -37,7 +37,7 @@ case "$ARCHITECTURE" in
 esac
 no_extract=1 fetch_tarball cmake https://github.com/Kitware/CMake/releases/download/v"$cmake_version"/cmake-"$cmake_version"-linux-"$arch".tar.gz
 
-fish_version=4.9.3
+fish_version=4.10.0
 fetch_tarball fish-shell https://github.com/fish-shell/fish-shell/archive/refs/tags/"$fish_version".tar.gz
 
 fish_cmake_fix_url=https://github.com/fish-shell/fish-shell/commit/95dccbe55eefe73e526563296beded4a8407b8a8.patch
