@@ -5,8 +5,10 @@
 function cbl_clone_repo -d "Clone certain repos for ClangBuiltLinux testing and development"
     if test -e $HOME/.ssh/id_ed25519
         set codeberg_url ssh://git@codeberg.org
+        set github_url git@github.com:
     else
         set codeberg_url https://codeberg.org
+        set github_url https://github.com/
     end
 
     for arg in $argv
@@ -19,6 +21,8 @@ function cbl_clone_repo -d "Clone certain repos for ClangBuiltLinux testing and 
         switch $arg
             case lkt $CBL_LKT
                 set arg llvm-kernel-testing
+            case $CBL_GIT/tc-build
+                set arg (path basename $arg)
             case $CBL_TC_BLD
                 set arg nathanchance/tc-build
         end
@@ -136,9 +140,11 @@ function cbl_clone_repo -d "Clone certain repos for ClangBuiltLinux testing and 
             end
             switch $arg
                 case nathanchance/tc-build
-                    git -C $dest remote add -f upstream https://github.com/ClangBuiltLinux/tc-build.git
+                    git -C $dest remote add -f upstream "$github_url"ClangBuiltLinux/tc-build.git
+                    git -C $dest remote add -f github "$github_url"nathanchance/tc-build.git
                 case tc-build
                     git -C $dest remote add -f codeberg $codeberg_url/nathanchance/tc-build.git
+                    git -C $dest remote add -f github "$github_url"nathanchance/tc-build.git
             end
         end
     end

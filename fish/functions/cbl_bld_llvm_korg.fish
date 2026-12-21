@@ -51,13 +51,17 @@ function cbl_bld_llvm_korg -d "Build (and optionally test) LLVM for kernel.org"
         end
     end
 
+    if not set -q tc_bld
+        set tc_bld $CBL_TC_BLD
+    end
+
     begin
         header "Updating sources"
 
         cbl_upd_src c $repos_to_update
-        and cbl_clone_repo $CBL_TC_BLD
-        and if not __is_location_primary
-            git -C $CBL_TC_BLD urh
+        and cbl_clone_repo $tc_bld
+        and if not __is_location_primary; and test $tc_bld = $CBL_TC_BLD
+            git -C $tc_bld urh
         end
     end
     or return
@@ -87,7 +91,7 @@ function cbl_bld_llvm_korg -d "Build (and optionally test) LLVM for kernel.org"
             --build-folder $llvm_bld \
             --install-folder $tmp_llvm_install \
             --llvm-folder $CBL_SRC_C/llvm-project \
-            --tc-build-folder $CBL_TC_BLD \
+            --tc-build-folder $tc_bld \
             $build_py_args
         __tg_msg "pgo-llvm-builder failed!"
         return 1
