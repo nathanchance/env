@@ -1,0 +1,13 @@
+[Unit]
+Description=Git Daemon Instance
+
+[Service]
+User=mirror
+ExecStart=-/usr/libexec/git-core/git-daemon --inetd --export-all --base-path=/srv/mirror/git --informative-errors --verbose /srv/mirror/git
+StandardInput=socket
+StandardOutput=inherit
+StandardError=journal
+ProtectSystem=full
+ProtectHome=on
+PrivateDevices=on
+NoNewPrivileges=on
